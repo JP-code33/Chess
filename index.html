@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-with, initial-scale=1.0">
+    <title>Chess Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="topBar">
+            
+            <div class="brand"?>
+                <span class="brandIcon">JP</span>
+                <span>Chess Engine</span>
+            </div> 
+            <div class="topActions">
+                <button class="topButton">Repo</button>
+                <button class="topButton">Readme</button>
+            </div>
+        </header>
+
+        <main class="mainLayout">
+            <aside class="sideBar">
+                <nav class="sideNavigation">
+                    <button class="navButton active">
+                        <span>⌕</span>
+                        Review
+                    </button>
+                    
+                    <button class="navButton">
+                        <span>▷</span>
+                        Play
+                    </button>
+
+                    <button class="navButton">
+                        <span>✎</span>
+                        Custom
+                    </button>
+                </nav>
+                <button class="navButton settingsButton">
+                    <span>⚙</span>
+                    Settings
+                </button>
+            </aside>
+
+            <section class="gameArea">
+
+                <div class="borderContainer">
+                    <div class="playerLabel opponentLabel">
+                        <span class="playerName">Chess AI</span>
+                        <span class="playerRating">Engine</span>
+                    </div>
+
+                    <div class="playerLabel userLabel">
+                        <span class="playerName">Player</span>
+                        <span class="playerRating">You</span>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="reviewPanel">
+                <div class="panelHeader">
+                    <h2>Game Review</h2>
+                    <button class="importButton">Import</button>
+                </div>
+
+                <div class="panelTabs">
+                    <button class="tabButton active">Analysis</button>
+                    <button class="tabButton active">Report</button>
+                </div>
+
+                <section class="AnalysisCard">
+                    <div class="AnalysisTitle">
+                        <span class="AnalysisIcon">!</span>
+                        <span id="gameStatus">Ready to Play</span>
+                    </div>
+                    <div class="AnalysisDetails" id="AnalysisDetails">
+                        Your game analysis will appear here
+                    </div>
+                </section>
+
+                <section class="engineCard">
+                    <h3>Engine</h3>
+                    <div class="engineLine">
+                        <span>Evaluation</span>
+                        <span id="evaluation">0.0</span>
+                    </div>
+
+                    <div class="engineLine">
+                        <span>Depth</span>
+                        <span id="searchDepth">0</span>
+                    </div>
+
+                    <div class="engineLine">
+                        <span>Best Move</span>
+                        <span id="bestMove">--</span>
+                    </div>
+                </section>
+
+                <section class="moveNavigation">
+                    <button title="First move">|‹</button>
+                    <button title="Previous move">←</button>
+                    <button title="Flip board">⟳</button>
+                    <button title="Next move">→</button>
+                    <button title="Last Move">›|</button>
+                </section>
+            </aside>
+
+        </main>
+    
+    </div>
+
+</body>
+</html>
