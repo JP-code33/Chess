@@ -1,0 +1,41 @@
+const chessboard = document.getElementById("chessboard")
+const startingPosition = [
+    ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
+    ["♟", "♟", "♟", "♟", "♟", "♟", "♟", "♟"],
+    ["", "", "", "", "", "", "", "",],
+    ["", "", "", "", "", "", "", "",],
+    ["", "", "", "", "", "", "", "",],
+    ["", "", "", "", "", "", "", "",],
+    ["♙", "♙", "♙", "♙", "♙", "♙", "♙", "♙"],
+    ["♖", "♘", "♗", "♕", "♔", "♗", "♘", "♖"]
+]
+
+function createBoard() {
+    chessboard.innerHTML = ""
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const square = document.createElement("div")
+            square.classList.add("square")
+            if((row + col) % 2 === 0) {
+                square.classList.add("lightSquare")
+            } else {
+                square.classList.add("darkSquare")
+            }
+            const piece = startingPosition[row][col]
+            if(piece != "") {
+                const pieceElement = document.createElement("span")
+                pieceElement.textContent = piece
+                pieceElement.classList.add("piece")
+                if("♙♖♘♗♕♔".includes(piece)) {
+                    pieceElement.classList.add("whitePiece")
+                } else {
+                    pieceElement.classList.add("blackPiece")
+                }
+                square.appendChild(pieceElement)
+            }
+            chessboard.appendChild(square)
+         }
+    }
+}
+
+createBoard()

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-with, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chess Engine</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -10,7 +10,7 @@
     <div class="app">
         <header class="topBar">
             
-            <div class="brand"?>
+            <div class="brand">
                 <span class="brandIcon">JP</span>
                 <span>Chess Engine</span>
             </div> 
@@ -46,15 +46,19 @@
 
             <section class="gameArea">
 
-                <div class="borderContainer">
+                <div class="boardContainer">
+                    
                     <div class="playerLabel opponentLabel">
                         <span class="playerName">Chess AI</span>
                         <span class="playerRating">Engine</span>
                     </div>
 
+                    <div class="chessboard" id="chessboard"></div>
+
                     <div class="playerLabel userLabel">
                         <span class="playerName">Player</span>
                         <span class="playerRating">You</span>
+                    
                     </div>
                 </div>
             </section>
@@ -110,6 +114,6 @@
         </main>
     
     </div>
-
+    <script type="module" src="script.js"></script>
 </body>
 </html>

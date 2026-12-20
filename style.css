@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:weight@400;500;600;700&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 * {
     margin: 0;
     padding: 0;
@@ -347,4 +346,38 @@ button {
     .reviewPanel {
         padding: 10px;
     }
+}
+
+.boardContainer {
+    width: min(100%, 68vh, 650px);
+    flex-shrink: 0;
+}
+
+.playerLabel {
+    min-height: 21px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
+.chessboard {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+}
+
+.piece {
+    font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+    font-size: clamp(25px, 5vw, 58px);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.whitePiece {
+    color: #fffdf5;
+    text-shadow: 1px 2px 2px #554536;
+}
+
+.blackPiece {
+    color: #242424;
+    text-shadow: 1px 2px 2px #00000066;
 }
