@@ -381,3 +381,43 @@ button {
     color: #242424;
     text-shadow: 1px 2px 2px #00000066;
 }
+
+.boardWrapper {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+}
+
+.rankLabels {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    height: 100%;
+    color: #a5a5a5;
+    font-size: 10px;
+}
+
+.boardWrapper {
+    align-items: stretch;
+}
+
+.fileLabels {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+    padding-left: 24px;
+    color: #a5a5a5;
+    font-size: 10px;
+    text-align: center;
+}
+
+.fileLabels span {
+    padding-top: 4px;
+}
+
+.boardWrapper .chessboard {
+    width: 100%;
+}
