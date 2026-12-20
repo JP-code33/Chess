@@ -1,0 +1,350 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:weight@400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: #090a0b;
+    color: #e8e8e8;
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+.topBar {
+    height: 43px;
+    background: #18191b;
+    border-bottom: 1px solid #292a2c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.brandIcon {
+    color: #d8d8d8;
+    font-size: 17px;
+}
+
+.topActions {
+    display: flex;
+    gap: 12px;
+}
+
+.topButton {
+    background-color: transparent;
+    color: #bdbdbd;
+    font-size: 11px;
+    padding: 5px;
+    transition: color 0.2s;
+}
+
+.topButton:hover {
+    color: white;
+}
+
+.mainLayout {
+    flex: 1;
+    display: grid;
+    min-height: 0;
+    grid-template-columns: 74px minmax(0, 1fr) 220px;
+}
+
+.sidebar {
+    background: #151618;
+    border-right: 1px solid #252629;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 7px;
+}
+
+.sideNavigation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.navButton {
+    width: 100%;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 9px;
+    border-radius: 9px;
+    background: transparent;
+    color: #c1c1c1;
+    font-size: 10px;
+    text-align: left;
+    transition: background 0.2s, color 0.2s;
+}
+
+.navButton span {
+    font-size: 15px;
+}
+
+.navButton:hover {
+    background: #25272a;
+    color: white;
+}
+
+.navButton.active {
+    background: #1b3049;
+    color: #f0f5fc;
+}
+
+.settingsButton {
+    margin-top: auto;
+}
+
+.gameArea {
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    overflow: auto;
+}
+
+.boardContainer {
+    width: min(100%, min(68vh, 650px));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.playerLayer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+}
+
+.playerName {
+    font-weight: 600;
+    color: #e5e5e5;
+}
+
+.playerRating {
+    color: #929292;
+    font-size: 10px;
+}
+
+.chessboard {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    border: 1px solid #45403a;
+    box-shadow: 0 8px 29px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+.square {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    font-size: clamp(20px, 5vw, 52px);
+    user-select: none;
+}
+
+.lightSquare {
+    background: #e9d5b5;
+}
+
+.darkSquare {
+    background: #ae8060;
+}
+
+.sqaure:hover {
+    filter: brightness(1.08);
+}
+
+.reviewPanel {
+    background: #151618;
+    border-left: 1px solid #292a2c;
+    margin: 14px 12px 14px 0;
+    border-radius: 17px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    overflow-y: auto;
+}
+
+.panelHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.panelHeader h2 {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.importButton {
+    background: #222427;
+    border: 1px solid #34373a;
+    border-radius: 20px;
+    padding: 8px 11px;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.importButton:hover {
+    background: #303337;
+}
+
+.panelTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: #0d0e10;
+    padding: 5px;
+    border-radius: 25px;
+}
+
+.tabButton {
+    background: transparent;
+    padding: 9px 4px;
+    border-radius: 20px;
+    font-size: 9px;
+    color: #bcbcbc;
+}
+
+.tabButton.active {
+    background: #1b3049;
+    color: 12px;
+}
+
+.analysisTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #65c8d3;
+    font-size: 11px;
+    font-weight: 500;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #383a3d;
+}
+
+.analysisIcon {
+    background: #55c1cf;
+    color: #101719;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+}
+
+.analysisDetails {
+    color: #bdbdbd;
+    font-size: 10px;
+    text-align: center;
+    padding-top: 11px;
+    line-height: 1.5;
+}
+
+.engineCard {
+    font-size: 11px;
+    font-weight: 500;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #383a3d;
+    margin-bottom: 5px;
+}
+
+.engineLine {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 0;
+    font-size: 0;
+    color: #bcbcbc;
+}
+
+.engineLine span:last-child {
+    color: #e4e4e4;
+    font-weight: 500;
+}
+
+.moveNavigation button {
+    background: transparent;
+    color: #d1d1d1;
+    font-size: 17px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.moveNavigation button:hover {
+    background: #292c30;
+}
+
+@media (max-width: 850px) {
+    .mainLayout {
+        grid-template-columns: 65px minmax(0, 1fr);
+    }
+    .reviewPanel {
+        grid-column: 1 / -1;
+        margin: 0 12px 12px;
+        border: 1px solid #292a2c;
+    }
+    .gameArea {
+        padding: 17px;
+    }
+    .boardContainer {
+        width: min(100%, 65vh);
+    }
+}
+
+@media (max-width: 500px) {
+    .mainLayout {
+        grid-template-columns: 55px minmax(0, 1fr);
+    }
+    .sidebar {
+        padding: 8px 4px;
+    }
+    .navButton {
+        justify-content: center;
+        padding: 0;
+        font-size: 0;
+    }
+    .navButton span {
+        font-size: 17px;
+    }
+    .gameArea {
+        padding: 10px;
+    }
+    .reviewPanel {
+        padding: 10px;
+    }
+}
