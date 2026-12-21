@@ -99,7 +99,16 @@ chessboard.addEventListener("click", function(event) {
         square.classList.add("selectedSquare")
         console.log("Selected Piece", piece)
         console.log("Possible Moves:", possibleMoves)
-    } else {
-        console.log("Empty square selected")
+    } else if(selectedSquare) {
+        const validMove = possibleMoves.some(move => {
+            return move.row === row && move.col === col
+        })
+        if(validMove) {
+            board[row][col] = board[selectedSquare.row][selectedSquare.col]
+            board[selectedSquare.row][selectedSquare.col] = null
+            selectedSquare = null
+            possibleMoves = []
+            createBoard()
+        }
     }
 })
