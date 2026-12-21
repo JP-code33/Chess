@@ -176,7 +176,7 @@ button {
     background: #ae8060;
 }
 
-.sqaure:hover {
+.square:hover {
     filter: brightness(1.08);
 }
 
@@ -424,4 +424,17 @@ button {
 
 .selectedSquare {
     box-shadow: inset 0 0 0 4px #65c8d3;
+}
+
+.possibleMove::after {
+    content: "";
+    width: 22%;
+    height: 22%;
+    background: rgba(50, 50, 50, 0.35);
+    border-radius: 50%;
+    position: absolute;
+}
+
+.possibleCapture {
+    box-shadow: inset 0 0 0 4px rgba(220, 90, 90, 0.8);
 }

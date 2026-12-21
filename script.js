@@ -59,9 +59,24 @@ chessboard.addEventListener("click", function(event) {
     if(piece) {
         selectedSquare = {row, col}
         possibleMoves = getPieceMoves(board, row, col)
+        
+        document.querySelectorAll(".square").forEach(square => {
+            square.classList.remove("possibleMove", "possibleCapture")
+        })
+        
+        possibleMoves.forEach(move => {
+            const targetSquare = document.querySelector(`[data-row="${move.row}"][data-col="${move.col}"]`)
+            if(board[move.row][move.col]) {
+                targetSquare.classList.add("possibleCapture")
+            } else {
+                targetSquare.classList.add("possibleMove")
+            }
+        })
+
         document.querySelectorAll(".square").forEach(square => {
             square.classList.remove("selectedSquare")
         })
+        
         square.classList.add("selectedSquare")
         console.log("Selected Piece", piece)
         console.log("Possible Moves:", possibleMoves)
