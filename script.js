@@ -27,12 +27,13 @@ function createBoard() {
             } else {
                 square.classList.add("darkSquare")
             }
-            const piece = startingPosition[row][col]
+            const piece = board[row][col]
             if(piece != "") {
+                const symbol = getPieceSymbol(piece)
                 const pieceElement = document.createElement("span")
-                pieceElement.textContent = piece
+                pieceElement.textContent = symbol
                 pieceElement.classList.add("piece")
-                if("♙♖♘♗♕♔".includes(piece)) {
+                if("♙♖♘♗♕♔".includes(symbol)) {
                     pieceElement.classList.add("whitePiece")
                 } else {
                     pieceElement.classList.add("blackPiece")
@@ -44,6 +45,24 @@ function createBoard() {
             chessboard.appendChild(square)
          }
     }
+}
+
+function getPieceSymbol(piece) {
+    const pieces = {
+        wK: "♔",
+        wQ: "♕",
+        wR: "♖",
+        wB: "♗",
+        wN: "♘",
+        wP: "♙",
+        bK: "♚",
+        bQ: "♛",
+        bR: "♜",
+        bB: "♝",
+        bN: "♞",
+        bP: "♟",
+    }
+    return pieces[piece]
 }
 
 createBoard()
