@@ -1,4 +1,8 @@
 import { createStartingBoard, getPieceMoves } from "./chessEngine.js"
+let board = createStartingBoard()
+let selectedSquare = null
+let possibleMoves = []
+
 
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
@@ -44,5 +48,12 @@ function createBoard() {
 
 createBoard()
 
-let selectedSquare = null
-let possibleMoves = null
+chessboard.addEventListener("click", function(event) {
+    const square = event.target.closest(".square")
+    if(!square) {
+        return
+    }
+    const row = Number(square.dataset.row)
+    const col = Number(square.dataset.col)
+    console.log("Clicked square", row, col)
+})
