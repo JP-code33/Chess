@@ -7,6 +7,10 @@ console.log("White bishop:", getPieceMoves(testBoard, 7, 2))
 console.log("White rook:", getPieceMoves(testBoard, 7, 0))
 console.log("White queen:", getPieceMoves(testBoard, 7, 3))
 console.log("White king:", getPieceMoves(testBoard, 7, 4))
+const bishopTest = createStartingBoard()
+bishopTest[6][3] = null
+bishopTest[5][3] = null
+console.log("Bishop after clearing path", getPieceMoves(bishopTest, 7, 2))
 
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
