@@ -1,16 +1,4 @@
 import { createStartingBoard, getPieceMoves } from "./chessEngine.js"
-const testBoard = createStartingBoard()
-console.log("Starting board:", testBoard)
-console.log("White pawn moves: ", getPieceMoves(testBoard, 6, 4))
-console.log("White knight moves: ", getPieceMoves(testBoard, 7, 1))
-console.log("White bishop:", getPieceMoves(testBoard, 7, 2))
-console.log("White rook:", getPieceMoves(testBoard, 7, 0))
-console.log("White queen:", getPieceMoves(testBoard, 7, 3))
-console.log("White king:", getPieceMoves(testBoard, 7, 4))
-const bishopTest = createStartingBoard()
-bishopTest[6][3] = null
-bishopTest[5][3] = null
-console.log("Bishop after clearing path", getPieceMoves(bishopTest, 7, 2))
 
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
@@ -47,9 +35,14 @@ function createBoard() {
                 }
                 square.appendChild(pieceElement)
             }
+            square.dataset.row = row
+            square.dataset.col = col
             chessboard.appendChild(square)
          }
     }
 }
 
 createBoard()
+
+let selectedSquare = null
+let possibleMoves = null
