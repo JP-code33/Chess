@@ -55,5 +55,17 @@ chessboard.addEventListener("click", function(event) {
     }
     const row = Number(square.dataset.row)
     const col = Number(square.dataset.col)
-    console.log("Clicked square", row, col)
+    const piece = board[row][col]
+    if(piece) {
+        selectedSquare = {row, col}
+        possibleMoves = getPieceMoves(board, row, col)
+        document.querySelectorAll(".square").forEach(square => {
+            square.classList.remove("selectedSquare")
+        })
+        square.classList.add("selectedSquare")
+        console.log("Selected Piece", piece)
+        console.log("Possible Moves:", possibleMoves)
+    } else {
+        console.log("Empty square selected")
+    }
 })
