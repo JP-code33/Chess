@@ -1,3 +1,9 @@
+import { createStartingBoard, getPieceMoves } from "./chessEngine.js"
+const testBoard = createStartingBoard()
+console.log("Starting board:", testBoard)
+console.log("White pawn moves: ", getPieceMoves(testBoard, 6, 4))
+console.log("White knight moves: ", getPieceMoves(testBoard, 7, 1))
+
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
     ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
