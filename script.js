@@ -2,7 +2,7 @@ import { createStartingBoard, getPieceMoves } from "./chessEngine.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
-
+let currentTurn = "w"
 
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
@@ -75,7 +75,7 @@ chessboard.addEventListener("click", function(event) {
     const row = Number(square.dataset.row)
     const col = Number(square.dataset.col)
     const piece = board[row][col]
-    if(piece) {
+    if(piece && piece[0] === currentTurn) {
         selectedSquare = {row, col}
         possibleMoves = getPieceMoves(board, row, col)
         
@@ -106,6 +106,7 @@ chessboard.addEventListener("click", function(event) {
         if(validMove) {
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
             board[selectedSquare.row][selectedSquare.col] = null
+            currentTurn = currentTurn === "w" ? "b" : "w"
             selectedSquare = null
             possibleMoves = []
             createBoard()
