@@ -3,6 +3,10 @@ const testBoard = createStartingBoard()
 console.log("Starting board:", testBoard)
 console.log("White pawn moves: ", getPieceMoves(testBoard, 6, 4))
 console.log("White knight moves: ", getPieceMoves(testBoard, 7, 1))
+console.log("White bishop:", getPieceMoves(testBoard, 7, 2))
+console.log("White rook:", getPieceMoves(testBoard, 7, 0))
+console.log("White queen:", getPieceMoves(testBoard, 7, 3))
+console.log("White king:", getPieceMoves(testBoard, 7, 4))
 
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
