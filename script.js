@@ -12,6 +12,14 @@ previousMoveButton.addEventListener("click", undoMove)
 let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
+const testBoard = createStartingBoard()
+testBoard[6][4] = null
+testboard[1][4] = null
+testBoard[1][4] = "bP"
+testBoard[3][4] = null
+testBoard[3][4] = "bQ"
+
+console.log("WHite in check", isKingInCheck(testBoard, "w"))
 
 
 function createBoard() {
