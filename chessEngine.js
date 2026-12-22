@@ -20,6 +20,7 @@ export function findKing(board, color) {
             }
         }
     }
+    return null
 }
 
 export function getPieceAttacks(board, row, col) {
@@ -34,7 +35,7 @@ export function getPieceAttacks(board, row, col) {
         const direction = color === "w" ? -1 : 1
         for(const offset of [-1, 1]) {
             const targetRow = row + direction
-            const targetCol = col + direction
+            const targetCol = col + offset
             if(targetRow >= 0 && targetRow <= 7 && targetCol >= 0 && targetCol <= 7) {
                 attacks.push({row: targetRow, col: targetCol})
             }
@@ -45,7 +46,7 @@ export function getPieceAttacks(board, row, col) {
         const directions = [[-2, -1], [-2, 1], [-1, -2,], [-1, 2], [1, -2], [1 ,2], [2, -1], [2, 1]]
         for(const[rowChange, colChange] of directions) {
             const targetRow = row + rowChange
-            const targetCol = row + colChange
+            const targetCol = col + colChange
             if(targetRow >= 0 && targetRow <= 7 && targetCol >= 0 && targetCol <= 7) {
                 attacks.push({row: targetRow, col: targetCol})
             }
