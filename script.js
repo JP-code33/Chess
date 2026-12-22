@@ -12,12 +12,6 @@ previousMoveButton.addEventListener("click", undoMove)
 let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
-const testBoard = Array.from({length: 8}, () => Array(8).fill(null))
-testBoard[7][4] = "wK"
-testBoard[0][0] = "bK"
-testBoard[0][4] = "bR"
-console.log("white in check", isKingInCheck(testBoard, "w"))
-
 
 function createBoard() {
     chessboard.innerHTML = ""
@@ -75,11 +69,6 @@ function updateTurnDisplay() {
 
 createBoard()
 updateTurnDisplay()
-
-console.log("White King", findKing(board, "w"))
-console.log("Black King", findKing(board, "b"))
-console.log("White in check", isKingInCheck(board, "w"))
-console.log("Black in check", isKingInCheck(board, "b"))
 
 function updateMoveHistory() {
     const historyElement = document.getElementById("moveHistory")
