@@ -9,6 +9,9 @@ const chessboard = document.getElementById("chessboard")
 let moveHistory = []
 const previousMoveButton = document.getElementById("previousMoveButton")
 previousMoveButton.addEventListener("click", undoMove)
+let redoHistory = []
+const nextMoveButton = document.getElementById("nextMoveButton")
+nextMoveButton.addEventListener("click", redoMove)
 
 
 function createBoard() {
@@ -98,8 +101,26 @@ function undoMove() {
         return
     }
     const lastMove = moveHistory.pop()
+    redoHistory.push(lastMove)
     board[lastMove.fromRow][lastMove.fromCol] = lastMove.piece
     board[lastMove.toRow][lastMove.toCol] = lastMove.capturedPiece
+    currentTurn = currentTurn === "w" ? "b" : "w"
+    selectedSquare = null
+    possibleMoves = []
+    createBoard()
+    updateTurnDisplay()
+    updateMoveHistory()
+}
+
+function redoMove() {
+    if(redoHistory.length === 0) {
+        return
+    }
+
+    const lastMove = redoHistory.pop()
+    board[lastMove.toRow][lastMove.toCol] = lastMove.piece
+    board[lastMove.fromRow][lastMove.fromCol] = null
+    moveHistory.push(lastMove)
     currentTurn = currentTurn === "w" ? "b" : "w"
     selectedSquare = null
     possibleMoves = []
