@@ -88,12 +88,6 @@ function updateMoveHistory() {
         }
         historyElement.appendChild(moveRow)
     }
-    
-    moveHistory.forEach((move, index) => {
-        const moveElement = document.createElement("div")
-        moveElement.textContent = `${index + 1}. ${move.from} → ${move.to}`
-        historyElement.appendChild(moveElement)
-    })
 }
 
 chessboard.addEventListener("click", function(event) {
