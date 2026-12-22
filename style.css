@@ -438,3 +438,8 @@ button {
 .possibleCapture {
     box-shadow: inset 0 0 0 4px rgba(220, 90, 90, 0.8);
 }
+
+.activePlayer {
+    border: 1px solid #65c8d3;
+    background: rgba(101, 200, 211, 0.08);
+}

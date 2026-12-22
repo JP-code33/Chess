@@ -3,6 +3,8 @@ let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
 let currentTurn = "w"
+const whitePlayer = document.getElementById("whitePlayer")
+const blackPlayer = document.getElementById("blackPlayer")
 
 const chessboard = document.getElementById("chessboard")
 const startingPosition = [
@@ -65,7 +67,13 @@ function getPieceSymbol(piece) {
     return pieces[piece]
 }
 
+function updateTurnDisplay() {
+    whitePlayer.classList.toggle("activePlayer", currentTurn === "w")
+    blackPlayer.classList.toggle("activePlayer", currentTurn === "b")
+}
+
 createBoard()
+updateTurnDisplay()
 
 chessboard.addEventListener("click", function(event) {
     const square = event.target.closest(".square")
@@ -107,6 +115,7 @@ chessboard.addEventListener("click", function(event) {
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
             board[selectedSquare.row][selectedSquare.col] = null
             currentTurn = currentTurn === "w" ? "b" : "w"
+            updateTurnDisplay()
             selectedSquare = null
             possibleMoves = []
             createBoard()
