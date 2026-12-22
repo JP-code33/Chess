@@ -13,16 +13,6 @@ let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
 
-const testBoard = Array.from({length: 8}, () => Array(8).fill(null))
-testBoard[7][4] = "wK"
-testBoard[0][0] = "bK"
-testBoard[0][4] = "bR"
-testBoard[1][3] = "bP"
-
-console.log("rook attacks e1", getPieceAttacks(testBoard, 0, 4))
-console.log("white in check", isKingInCheck(testBoard, "w"))
-console.log("black in check", isKingInCheck(testBoard, "b"))
-
 function createBoard() {
     chessboard.innerHTML = ""
     for(let row = 0; row < 8; row++) {
