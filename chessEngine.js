@@ -104,6 +104,33 @@ export function isKingInCheck(board, color) {
     return isSquareAttacked(board, king.row, king.col, attackingColor)
 }
 
+function simulateMove(board, fromRow, fromCol, toRow, toCol) {
+    const newBoard = board.map(row => [...row])
+    newBoard[toRow][toCol] = newBoard[fromRow][fromCol]
+    newBoard[fromRow][fromCol] = null
+    return newBoard
+}
+
+export function getLegalMoves(board, row, col) {
+    const piece = board[row][col]
+    if(!piece) {
+        return []
+    }
+
+    const color = piece[0]
+    const possibleMoves = getPieceMoves(board, row, col) 
+    const legalMoves = []
+
+    for(const move of possibleMoves) {
+        const newBoard = simulateMove(board, row, col, move.row, move.col)
+        if(!isKingInCheck(newBoard, color)) {
+            legalMoves.push(move)
+        }
+    }
+
+    return legalMoves
+}
+
 export function getPieceMoves(board, row, col) {
     const piece = board[row][col]
     if(!piece) {
