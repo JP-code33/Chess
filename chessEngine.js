@@ -85,16 +85,9 @@ export function isSquareAttacked(board, row, col, attackingColor) {
         for(let c = 0; c < 8; c++) {
             const piece = board[r][c]
             if(piece && piece[0] === attackingColor) {
-                if(piece[1] === "P") {
-                    const direction = attackingColor === "w" ? -1 : 1
-                    if(r + direction === row && (c - 1 === col || c + 1 === col)) {
-                        return true
-                    }
-                } else {
-                    const moves = getPieceMoves(board, r, c) 
-                    if(moves.some(move => move.row === row && move.col === col)) {
-                        return true
-                    }
+                const attacks = getPieceAttacks(board, r, c)
+                if(attacks.some(move => move.row === row && move.col === col)) {
+                    return true
                 }
             }
         }
