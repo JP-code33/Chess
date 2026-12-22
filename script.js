@@ -120,7 +120,7 @@ function redoMove() {
     }
 
     const lastMove = redoHistory.pop()
-    board[lastMove.toRow][lastMove.toCol] = lastMove.piece
+    board[lastMove.toRow][lastMove.toCol] = lastMove.promoted ? lastMove.piece[0] + "Q" : lastMove.piece
     board[lastMove.fromRow][lastMove.fromCol] = null
     moveHistory.push(lastMove)
     currentTurn = currentTurn === "w" ? "b" : "w"
@@ -174,7 +174,9 @@ chessboard.addEventListener("click", function(event) {
             const from = getSquareName(selectedSquare.row, selectedSquare.col)
             const to = getSquareName(row, col)
             redoHistory = []
-            moveHistory.push({from: from, to: to, piece: board[selectedSquare.row][selectedSquare.col], fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: board[row][col]})
+            const movingPiece = board[selectedSquare.row][selectedSquare.col]
+            const capturedPiece = board[row][col]
+            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7)})
             updateMoveHistory()
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
             if(board[row][col] === "wP" && row === 0) {
