@@ -6,6 +6,7 @@ let currentTurn = "w"
 const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
 const chessboard = document.getElementById("chessboard")
+let moveHistory = []
 
 function createBoard() {
     chessboard.innerHTML = ""
