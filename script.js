@@ -7,16 +7,6 @@ const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
 
 const chessboard = document.getElementById("chessboard")
-const startingPosition = [
-    ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
-    ["♟", "♟", "♟", "♟", "♟", "♟", "♟", "♟"],
-    ["", "", "", "", "", "", "", "",],
-    ["", "", "", "", "", "", "", "",],
-    ["", "", "", "", "", "", "", "",],
-    ["", "", "", "", "", "", "", "",],
-    ["♙", "♙", "♙", "♙", "♙", "♙", "♙", "♙"],
-    ["♖", "♘", "♗", "♕", "♔", "♗", "♘", "♖"]
-]
 
 function createBoard() {
     chessboard.innerHTML = ""
