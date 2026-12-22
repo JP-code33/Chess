@@ -146,9 +146,8 @@ export function getPieceMoves(board, row, col) {
             return false
         }
         const target = board[targetRow][targetCol]
-        if(target && target[0] === color) {
-            return false
-        }
+        if(target && target[0] === color) return false
+        if(target && target[1] === "K") return false
         moves.push({row: targetRow, col: targetCol})
 
         return !target

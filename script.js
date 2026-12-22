@@ -13,19 +13,8 @@ let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
 
-const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
-testBoard[7][4] = "wK"
-testBoard[0][0] = "bK"
-testBoard[0][4] = "bR"
+//const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
-console.log("white rook legal moves", getLegalMoves(testBoard, 6, 4))
-console.log("white in check", isKingInCheck(testBoard, "w"))
-console.log("white king", findKing(testBoard, "w"))
-console.log("rook attack", getPieceMoves(testBoard, 0, 4))
-console.log("rook attacks e1", isSquareAttacked(testBoard, 7, 4, "b"))
-console.log("test board rook", testBoard[0][4])
-console.log("test board king", testBoard[7][4])
-console.log("white in check", isKingInCheck(testBoard, "w"))
 
 function createBoard() {
     chessboard.innerHTML = ""
@@ -155,7 +144,7 @@ chessboard.addEventListener("click", function(event) {
             square.classList.remove("selectedSquare", "possibleMove", "possibleCapture")
         })
         selectedSquare = {row, col}
-        possibleMoves = getPieceMoves(board, row, col)
+        possibleMoves = getLegalMoves(board, row, col)
         
         document.querySelectorAll(".square").forEach(square => {
             square.classList.remove("possibleMove", "possibleCapture")
@@ -188,6 +177,12 @@ chessboard.addEventListener("click", function(event) {
             moveHistory.push({from: from, to: to, piece: board[selectedSquare.row][selectedSquare.col], fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: board[row][col]})
             updateMoveHistory()
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
+            if(board[row][col] === "wP" && row === 0) {
+                board[row][col] = "wQ"
+            }
+            if(board[row][col] === "bP" && row === 7) {
+                board[row][col] = "bQ"
+            }
             board[selectedSquare.row][selectedSquare.col] = null
             currentTurn = currentTurn === "w" ? "b" : "w"
             updateTurnDisplay()
