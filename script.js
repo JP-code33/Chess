@@ -72,6 +72,22 @@ function updateMoveHistory() {
         return
     }
     historyElement.innerHTML = ""
+    for(let i = 0; i < moveHistory.length; i += 2) {
+        const moveRow = document.createElement("div")
+        moveRow.classList.add("moveRow")
+        const moveNumber = document.createElement("span")
+        moveNumber.textContent = `${Math.floor(i / 2) + 1}.`
+        const whiteMove = document.createElement("span")
+        whiteMove.textContent = `${moveHistory[i].from} → ${moveHistory[i].to}`
+        moveRow.appendChild(moveNumber)
+        moveRow.appendChild(whiteMove)
+        if(moveHistory[i + 1]) {
+            const blackMove = document.createElement("span") 
+            blackMove.textContent = `${moveHistory[i + 1].from} → ${moveHistory[i + 1].to}`
+            moveRow.appendChild(blackMove)
+        }
+        historyElement.appendChild(moveRow)
+    }
     
     moveHistory.forEach((move, index) => {
         const moveElement = document.createElement("div")
