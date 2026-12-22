@@ -9,7 +9,7 @@ const chessboard = document.getElementById("chessboard")
 let moveHistory = []
 const previousMoveButton = document.getElementById("previousMoveButton")
 previousMoveButton.addEventListener("click", undoMove)
-console.log("Undo listener attached")
+
 
 function createBoard() {
     chessboard.innerHTML = ""
@@ -94,13 +94,10 @@ function updateMoveHistory() {
 }
 
 function undoMove() {
-    console.log("Undo clicked")
-    console.log("move before undo", moveHistory)
     if(moveHistory.length === 0) {
         return
     }
     const lastMove = moveHistory.pop()
-    console.log("undoing move", lastMove)
     board[lastMove.fromRow][lastMove.fromCol] = lastMove.piece
     board[lastMove.toRow][lastMove.toCol] = lastMove.capturedPiece
     currentTurn = currentTurn === "w" ? "b" : "w"
