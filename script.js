@@ -5,7 +5,6 @@ let possibleMoves = []
 let currentTurn = "w"
 const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
-
 const chessboard = document.getElementById("chessboard")
 
 function createBoard() {
@@ -74,6 +73,9 @@ chessboard.addEventListener("click", function(event) {
     const col = Number(square.dataset.col)
     const piece = board[row][col]
     if(piece && piece[0] === currentTurn) {
+        document.querySelectorAll(".square").forEach(square => {
+            square.classList.remove("selectedSquare", "possibleMove", "possibleCapture")
+        })
         selectedSquare = {row, col}
         possibleMoves = getPieceMoves(board, row, col)
         
