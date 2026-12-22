@@ -7,6 +7,8 @@ const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
 const chessboard = document.getElementById("chessboard")
 let moveHistory = []
+const previousMoveButton = document.getElementById("previousMoveButton")
+previousMoveButton.addEventListener("click", undoMove)
 
 function createBoard() {
     chessboard.innerHTML = ""
@@ -90,6 +92,21 @@ function updateMoveHistory() {
     }
 }
 
+function undoMove() {
+    if(moveHistory.length === 0) {
+        return
+    }
+    const lastMove = moveHistory.pop()
+    board[lastMove.fromRow][lastMove.fromCol] = lastMove.piece
+    board[lastMove.toRow][lastMove.toCol] = lastMove.capturedPiece
+    currentTurn = currentTurn === "w" ? "b" : "w"
+    selectedSquare = null
+    possibleMoves = []
+    createBoard()
+    updateTurnDisplay()
+    updateMoveHistory()
+}
+
 chessboard.addEventListener("click", function(event) {
     const square = event.target.closest(".square")
     if(!square) {
@@ -132,7 +149,7 @@ chessboard.addEventListener("click", function(event) {
         if(validMove) {
             const from = getSquareName(selectedSquare.row, selectedSquare.col)
             const to = getSquareName(row, col)
-            moveHistory.push({from: from, to: to, piece: board[selectedSquare.row][selectedSquare.col]})
+            moveHistory.push({from: from, to: to, piece: board[selectedSquare.row][selectedSquare.col], fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: board[row][col]})
             updateMoveHistory()
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
             board[selectedSquare.row][selectedSquare.col] = null
