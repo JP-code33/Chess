@@ -65,6 +65,21 @@ function updateTurnDisplay() {
 createBoard()
 updateTurnDisplay()
 
+function updateMoveHistory() {
+    const historyElement = document.getElementById("moveHistory")
+    if(moveHistory.length === 0) {
+        historyElement.textContent = "No moves yet"
+        return
+    }
+    historyElement.innerHTML = ""
+    
+    moveHistory.forEach((move, index) => {
+        const moveElement = document.createElement("div")
+        moveElement.textContent = `${index + 1}. ${move.from} → ${move.to}`
+        historyElement.appendChild(moveElement)
+    })
+}
+
 chessboard.addEventListener("click", function(event) {
     const square = event.target.closest(".square")
     if(!square) {
@@ -105,6 +120,10 @@ chessboard.addEventListener("click", function(event) {
             return move.row === row && move.col === col
         })
         if(validMove) {
+            const from = getSquareName(selectedSquare.row, selectedSquare.col)
+            const to = getSquareName(row, col)
+            moveHistory.push({from: from, to: to, piece: board[selectedSquare.row][selectedSquare.col]})
+            updateMoveHistory()
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
             board[selectedSquare.row][selectedSquare.col] = null
             currentTurn = currentTurn === "w" ? "b" : "w"
@@ -115,3 +134,9 @@ chessboard.addEventListener("click", function(event) {
         }
     }
 })
+
+function getSquareName(row, col) {
+    const files = ["a", "b", "c", "d", "e", "f", "g", "h"]
+    const rank = 8 - row
+    return files[col] + rank
+}
