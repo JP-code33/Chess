@@ -1,4 +1,4 @@
-import { createStartingBoard, getPieceMoves } from "./chessEngine.js"
+import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck} from "./chessEngine.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
@@ -70,6 +70,11 @@ function updateTurnDisplay() {
 
 createBoard()
 updateTurnDisplay()
+
+console.log("White King", findKing(board, "w"))
+console.log("Black King", findKing(board, "b"))
+console.log("White in check", isKingInCheck(board, "w"))
+console.log("Black in check", isKingInCheck(board, "b"))
 
 function updateMoveHistory() {
     const historyElement = document.getElementById("moveHistory")
@@ -171,6 +176,7 @@ chessboard.addEventListener("click", function(event) {
         if(validMove) {
             const from = getSquareName(selectedSquare.row, selectedSquare.col)
             const to = getSquareName(row, col)
+            redoHistory = []
             moveHistory.push({from: from, to: to, piece: board[selectedSquare.row][selectedSquare.col], fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: board[row][col]})
             updateMoveHistory()
             board[row][col] = board[selectedSquare.row][selectedSquare.col]

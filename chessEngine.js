@@ -12,6 +12,47 @@ export function createStartingBoard() {
     ]
 }
 
+export function findKing(board, color) {
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            if(board[row][col] === color + "K") {
+                return {row, col}
+            }
+        }
+    }
+}
+
+export function isSquareAttacked(board, row, col, attackingColor) {
+    for(let r = 0; r < 8; r++) {
+        for(let c = 0; c < 8; c++) {
+            const piece = board[r][c]
+            if(piece && piece[0] === attackingColor) {
+                if(piece[1] === "P") {
+                    const direction = attackingColor === "w" ? -1 : 1
+                    if(r + direction === row && (c - 1 === col || c + 1 === col)) {
+                        return true
+                    }
+                } else {
+                    const moves = getPieceMoves(board, r, c) 
+                    if(moves.some(move => move.row === row && move.col === col)) {
+                        return true
+                    }
+                }
+            }
+        }
+    }
+    return false
+}
+
+export function isKingInCheck(board, color) {
+    const king = findKing(board, color) 
+    if(!king) {
+        return false
+    }
+    const attackingColor = color === "w" ? "b" : "w"
+    return isSquareAttacked(board, king.row, king.col, attackingColor)
+}
+
 export function getPieceMoves(board, row, col) {
     const piece = board[row][col]
     if(!piece) {
