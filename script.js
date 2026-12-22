@@ -13,17 +13,15 @@ let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
 
-const testBoard = Array.from({length: 8}, () => Array.apply(8).fill(null)) 
+const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 testBoard[7][4] = "wK"
 testBoard[0][0] = "bK"
 testBoard[0][4] = "bR"
-testBoard[6][4] = "wR"
 
 console.log("white rook legal moves", getLegalMoves(testBoard, 6, 4))
 console.log("white in check", isKingInCheck(testBoard, "w"))
 console.log("white king", findKing(testBoard, "w"))
-const rookMoves = getPieceMoves(testBoard, 0, 4)
-console.log("all test rook move", getPieceMoves(testBoard, 0, 4))
+console.log("rook attack", getPieceMoves(testBoard, 0, 4))
 console.log("rook attacks e1", isSquareAttacked(testBoard, 7, 4, "b"))
 console.log("test board rook", testBoard[0][4])
 console.log("test board king", testBoard[7][4])
