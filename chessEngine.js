@@ -22,6 +22,64 @@ export function findKing(board, color) {
     }
 }
 
+export function getPieceAttacks(board, row, col) {
+    const piece = board[row][col]
+    if(!piece) {
+        return []
+    }
+    const color = piece[0]
+    const type = piece[1]
+    const attacks = []
+    if(type === "P") {
+        const direction = color === "w" ? -1 : 1
+        for(const offset of [-1, 1]) {
+            const targetRow = row + direction
+            const targetCol = col + direction
+            if(targetRow >= 0 && targetRow <= 7 && targetCol >= 0 && targetCol <= 7) {
+                attacks.push({row: targetRow, col: targetCol})
+            }
+        }
+    }
+
+    if(type === "N") {
+        const directions = [[-2, -1], [-2, 1], [-1, -2,], [-1, 2], [1, -2], [1 ,2], [2, -1], [2, 1]]
+        for(const[rowChange, colChange] of directions) {
+            const targetRow = row + rowChange
+            const targetCol = row + colChange
+            if(targetRow >= 0 && targetRow <= 7 && targetCol >= 0 && targetCol <= 7) {
+                attacks.push({row: targetRow, col: targetCol})
+            }
+        }
+    }
+
+    if(type === "B" || type === "R" || type === "Q" || type === "K") {
+        const directions = []
+        if(type === "B" || type === "Q" || type === "K") {
+            directions.push([-1, -1], [-1, 1], [1, -1], [1, 1])
+        }
+        if(type === "R" || type === "Q" || type === "K") {
+            directions.push([-1, 0], [1, 0], [0, -1], [0, 1])
+        }
+        for(const [rowChange, colChange] of directions) {
+            let targetRow = row + rowChange
+            let targetCol = col + colChange
+            while(targetRow >= 0 && targetRow <= 7 && targetCol >= 0 && targetCol <= 7) {
+                attacks.push({row: targetRow, col: targetCol})
+                if(board[targetRow][targetCol]) {
+                    break
+                }
+                if(type === "K") {
+                    break
+                }
+
+                targetRow += rowChange
+                targetCol += colChange
+            }
+        }
+    }
+    return attacks
+}
+
 export function isSquareAttacked(board, row, col, attackingColor) {
     for(let r = 0; r < 8; r++) {
         for(let c = 0; c < 8; c++) {
