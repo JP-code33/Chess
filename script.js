@@ -79,7 +79,7 @@ function updateTurnDisplay() {
 
 function checkGameOver() {
     gameOver = false
-    const hasMoves = hasAnyLegalMoves(board, currentTurn, castlingRights)
+    const hasMoves = hasAnyLegalMoves(board, currentTurn, castlingRights, enPassantTarget)
     const inCheck = isKingInCheck(board, currentTurn)
     if(!hasMoves && inCheck) {
         gameOver = true
@@ -127,10 +127,15 @@ function undoMove() {
         return
     }
     const lastMove = moveHistory.pop()
+    enPassantTarget = lastMove.enPassantTargetBefore ? {...lastMove.enPassantTargetBefore} : null
     castlingRights = {...lastMove.castlingRightsBefore}
     redoHistory.push(lastMove)
     board[lastMove.fromRow][lastMove.fromCol] = lastMove.piece
     board[lastMove.toRow][lastMove.toCol] = lastMove.capturedPiece
+    if(lastMove.enPassant) {
+        board[lastMove.fromRow][lastMove.toCol] = lastMove.capturedPiece
+        board[lastMove.toRow][lastMove.toCol] = null
+    }
     if(lastMove.castle === "kingSide") {
         board[lastMove.fromRow][7] = board[lastMove.fromRow][5]
         board[lastMove.fromRow][5] = null
@@ -154,9 +159,13 @@ function redoMove() {
     }
 
     const lastMove = redoHistory.pop()
+    enPassantTarget = lastMove.enPassantTargetAfter ? {...lastMove.enPassantTargetAfter} : null
     castlingRights = {...lastMove.castlingRightsAfter}
     board[lastMove.toRow][lastMove.toCol] = lastMove.promoted ? lastMove.piece[0] + "Q" : lastMove.piece
     board[lastMove.fromRow][lastMove.fromCol] = null
+    if(lastMove.enPassant) {
+        board[lastMove.fromRow][lastMove.toCol] = null
+    }
     if(lastMove.castle === "kingSide") {
         board[lastMove.fromRow][5] = board[lastMove.fromRow][7]
         board[lastMove.fromRow][7] = null
@@ -188,7 +197,7 @@ chessboard.addEventListener("click", function(event) {
             square.classList.remove("selectedSquare", "possibleMove", "possibleCapture")
         })
         selectedSquare = {row, col}
-        possibleMoves = getLegalMoves(board, row, col, castlingRights)
+        possibleMoves = getLegalMoves(board, row, col, castlingRights, enPassantTarget)
         
         document.querySelectorAll(".square").forEach(square => {
             square.classList.remove("possibleMove", "possibleCapture")
@@ -217,10 +226,17 @@ chessboard.addEventListener("click", function(event) {
             const to = getSquareName(row, col)
             redoHistory = []
             const movingPiece = board[selectedSquare.row][selectedSquare.col]
-            const capturedPiece = board[row][col]
-            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle})
+            const capturedPiece = selectedMove.enPassant ? board[selectedSquare.row][col] : board[row][col]
+            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant})
             updateMoveHistory()
+            enPassantTarget = null
+            if(movingPiece[1] === "P" && Math.abs(row - selectedSquare.row) === 2) {
+                enPassantTarget = {row: (row + selectedSquare.row) / 2, col: col}
+            }
             board[row][col] = board[selectedSquare.row][selectedSquare.col]
+            if(selectedMove.enPassant) {
+                board[selectedSquare.row][col] = null
+            }
             if(selectedMove.castle === "kingSide") {
                 board[row][5] = board[row][7]
                 board[row][7] = null
@@ -261,6 +277,7 @@ chessboard.addEventListener("click", function(event) {
                 castlingRights.blackQueenSide = false
             }
             moveHistory[moveHistory.length - 1].castlingRightsAfter = {...castlingRights}
+            moveHistory[moveHistory.length - 1].enPassantTargetAfter = enPassantTarget ? {...enPassantTarget} : null
             currentTurn = currentTurn === "w" ? "b" : "w"
             updateTurnDisplay()
             selectedSquare = null

@@ -200,7 +200,7 @@ export function getPieceMoves(board, row, col, castlingRights = null, enPassantT
             for(const colOffset of [-1, 1]) {
                 const targetCol = col + colOffset
                 const targetRow = row + direction
-                if( targetCol >= 0 && targetCol < 8 && targetRow >= 0 && targetRow < 8 && enPassantTarget.row === targetRow && enPassantTarget.col === targetCol) {
+                if(targetCol >= 0 && targetCol < 8 && targetRow >= 0 && targetRow < 8 && enPassantTarget.row === targetRow && enPassantTarget.col === targetCol && board[row][targetCol] === (color === "w" ? "bP" : "wP")) {
                     moves.push({row: targetRow, col: targetCol, enPassant: true})
                 }
             }
