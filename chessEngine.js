@@ -132,6 +132,21 @@ export function getLegalMoves(board, row, col) {
     return legalMoves
 }
 
+export function hasAnyLegalMoves(board, color) {
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(piece && piece[0] === color) {
+                const moves = getLegalMoves(board, row, col)
+                if(moves.length > 0) {
+                    return true
+                }
+            }
+        }
+    }
+    return false
+}
+
 export function getPieceMoves(board, row, col) {
     const piece = board[row][col]
     if(!piece) {

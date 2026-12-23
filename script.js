@@ -1,4 +1,4 @@
-import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves} from "./chessEngine.js"
+import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
@@ -28,6 +28,9 @@ function createBoard() {
                 square.classList.add("darkSquare")
             }
             const piece = board[row][col]
+            if(piece === currentTurn + "K" && isKingInCheck(board, currentTurn)) {
+                square.classList.add("kingInCheck")
+            }
             if(piece != "") {
                 const symbol = getPieceSymbol(piece)
                 const pieceElement = document.createElement("span")
@@ -68,6 +71,16 @@ function getPieceSymbol(piece) {
 function updateTurnDisplay() {
     whitePlayer.classList.toggle("activePlayer", currentTurn === "w")
     blackPlayer.classList.toggle("activePlayer", currentTurn === "b")
+}
+
+function checkGameOver() {
+    const hasMoves = hasAnyLegalMoves(board, currentTurn)
+    const inCheck = isKingInCheck(board, currentTurn)
+    if(!hasMoves && inCheck) {
+        console.log("CheckMate")
+    } else if(!hasMoves && !inCheck) {
+        console.log("Stale,ate")
+    }
 }
 
 createBoard()
@@ -164,8 +177,6 @@ chessboard.addEventListener("click", function(event) {
         })
         
         square.classList.add("selectedSquare")
-        console.log("Selected Piece", piece)
-        console.log("Possible Moves:", possibleMoves)
     } else if(selectedSquare) {
         const validMove = possibleMoves.some(move => {
             return move.row === row && move.col === col
@@ -191,6 +202,9 @@ chessboard.addEventListener("click", function(event) {
             selectedSquare = null
             possibleMoves = []
             createBoard()
+            if(isKingInCheck(board, currentTurn)) {
+                console.log("Check")
+            }
         }
     }
 })
