@@ -3,6 +3,7 @@ let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
 let currentTurn = "w"
+let gameOver = false
 const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
 const chessboard = document.getElementById("chessboard")
@@ -75,11 +76,14 @@ function updateTurnDisplay() {
 }
 
 function checkGameOver() {
+    gameOver = false
     const hasMoves = hasAnyLegalMoves(board, currentTurn)
     const inCheck = isKingInCheck(board, currentTurn)
     if(!hasMoves && inCheck) {
+        gameOver = true
         gameMessage.textContent = currentTurn === "w" ? "Checkmate! Black wins" : "Checkmate! White wins"
     } else if(!hasMoves && !inCheck) {
+        gameOver = true
         gameMessage.textContent = "Draw by stalemate"
     } else if(inCheck) {
         gameMessage.textContent = "Check"
@@ -130,6 +134,7 @@ function undoMove() {
     createBoard()
     updateTurnDisplay()
     updateMoveHistory()
+    checkGameOver()
 }
 
 function redoMove() {
@@ -150,7 +155,7 @@ function redoMove() {
 }
 
 chessboard.addEventListener("click", function(event) {
-    if(!hasAnyLegalMoves(board, currentTurn)) return
+    if(gameOver) return
     const square = event.target.closest(".square")
     if(!square) {
         return
