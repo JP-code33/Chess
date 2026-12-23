@@ -60,6 +60,7 @@ function createBoard() {
         positionHistory.push(getPositionKey())
         console.log("Position recorded:", positionHistory.length)
     }
+    checkGameOver()
 }
 
 function getPositionKey() {
@@ -97,6 +98,31 @@ function getPieceSymbol(piece) {
     return pieces[piece]
 }
 
+function checkInsufficientMaterial() {
+    const pieces = []
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(piece && piece[1] !== "K") {
+                pieces.push({piece: piece, row: row, col: col})
+            }
+        }
+    }
+    if(pieces.length === 0) {
+        return true
+    }
+    if(pieces.length === 1) {
+        return pieces[0].piece[1] === "B" || pieces[0].piece[1] === "N"
+    }
+    if(pieces.every(item => item.piece[1] === "B")) {
+        const firstColor = (pieces[0].row + pieces[0].col) % 2
+        return pieces.every(item => {
+            return(item.row + item.col) % 2 === firstColor
+        })
+    }
+    return false
+}
+
 function updateTurnDisplay() {
     whitePlayer.classList.toggle("activePlayer", currentTurn === "w")
     blackPlayer.classList.toggle("activePlayer", currentTurn === "b")
@@ -104,6 +130,11 @@ function updateTurnDisplay() {
 
 function checkGameOver() {
     gameOver = false
+    if(checkInsufficientMaterial()) {
+        gameOver = true
+        gameMessage.textContent = "Draw by insufficient material"
+        return
+    } 
     const hasMoves = hasAnyLegalMoves(board, currentTurn, castlingRights, enPassantTarget)
     const inCheck = isKingInCheck(board, currentTurn)
     if(!hasMoves && inCheck) {
@@ -222,6 +253,7 @@ function redoMove() {
     createBoard()
     updateTurnDisplay()
     updateMoveHistory()
+    checkGameOver()
 }
 
 chessboard.addEventListener("click", function(event) {
