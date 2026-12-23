@@ -19,6 +19,7 @@ let enPassantTarget = null
 let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
+let halfMoveClock = 0
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -151,6 +152,8 @@ function undoMove() {
         return
     }
     const lastMove = moveHistory.pop()
+    halfMoveClock = lastMove.halfmoveClockBefore
+    console.log("undo restore", halfMoveClock)
     positionHistory.pop()
     enPassantTarget = lastMove.enPassantTargetBefore ? {...lastMove.enPassantTargetBefore} : null
     castlingRights = {...lastMove.castlingRightsBefore}
@@ -184,6 +187,10 @@ function redoMove() {
     }
 
     const lastMove = redoHistory.pop()
+    halfMoveClock = lastMove.halfMoveClockAfter
+    console.log("redo stored", halfMoveClock)
+    console.log("saved b4", lastMove.halfmoveClockBefore)
+    console.log("saved after", lastMove.halfMoveClockAfter)
     enPassantTarget = lastMove.enPassantTargetAfter ? {...lastMove.enPassantTargetAfter} : null
     castlingRights = {...lastMove.castlingRightsAfter}
     board[lastMove.toRow][lastMove.toCol] = lastMove.promoted ? lastMove.piece[0] + (lastMove.promotionChoice || "Q") : lastMove.piece
@@ -203,6 +210,10 @@ function redoMove() {
     currentTurn = currentTurn === "w" ? "b" : "w"
     positionHistory.push(getPositionKey()) 
     if(checkThreefoldRepetition()) {
+        createBoard()
+        return
+    }
+    if(checkFiftyMoveRule()) {
         createBoard()
         return
     }
@@ -257,7 +268,13 @@ chessboard.addEventListener("click", function(event) {
             redoHistory = []
             const movingPiece = board[selectedSquare.row][selectedSquare.col]
             const capturedPiece = selectedMove.enPassant ? board[selectedSquare.row][col] : board[row][col]
-            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant, castlingRightsAfter: {...castlingRights}, enPassantTargetAfter: enPassantTarget ? {...enPassantTarget} : null})
+            const halfmoveClockBefore = halfMoveClock
+            if(movingPiece[1] === "P" || capturedPiece) {
+                halfMoveClock = 0
+            } else {
+                halfMoveClock++
+            }
+            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant, castlingRightsAfter: {...castlingRights}, enPassantTargetAfter: enPassantTarget ? {...enPassantTarget} : null, halfmoveClockBefore: halfmoveClockBefore, halfMoveClockAfter: halfMoveClock})
             updateMoveHistory()
             enPassantTarget = null
             if(movingPiece[1] === "P" && Math.abs(row - selectedSquare.row) === 2) {
@@ -321,6 +338,10 @@ chessboard.addEventListener("click", function(event) {
                 createBoard()
                 return
             }
+            if(checkFiftyMoveRule()) {
+                createBoard()
+                return
+            }
             updateTurnDisplay()
             selectedSquare = null
             possibleMoves = []
@@ -362,4 +383,14 @@ function getSquareName(row, col) {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"]
     const rank = 8 - row
     return files[col] + rank
+}
+
+function checkFiftyMoveRule() {
+    console.log("Half-move clock:", halfMoveClock)
+    if(halfMoveClock >= 100) {
+        gameOver = true
+        gameMessage.textContent = "Draw by 50-move rule"
+        return true
+    }  
+    return false
 }
