@@ -18,6 +18,7 @@ nextMoveButton.addEventListener("click", redoMove)
 let enPassantTarget = null
 let promotionPending = false
 let promotionSquare = null
+let positionHistory = []
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -54,6 +55,27 @@ function createBoard() {
             chessboard.appendChild(square)
          }
     }
+    if(positionHistory.length === 0) {
+        positionHistory.push(getPositionKey())
+        console.log("Position recorded:", positionHistory.length)
+    }
+}
+
+function getPositionKey() {
+    return JSON.stringify({board, currentTurn, castlingRights, enPassantTarget})
+}
+
+function checkThreefoldRepetition() {
+    const currentPosition = getPositionKey()
+    const repetittions = positionHistory.filter(position => position === currentPosition).length
+    console.log("current position count", repetittions)
+    console.log("positions recorded", positionHistory.length)
+    if(repetittions >= 3) {
+        gameOver = true
+        gameMessage.textContent = "Draw by repetition"
+        return true
+    }
+    return false
 }
 
 function getPieceSymbol(piece) {
@@ -129,6 +151,7 @@ function undoMove() {
         return
     }
     const lastMove = moveHistory.pop()
+    positionHistory.pop()
     enPassantTarget = lastMove.enPassantTargetBefore ? {...lastMove.enPassantTargetBefore} : null
     castlingRights = {...lastMove.castlingRightsBefore}
     redoHistory.push(lastMove)
@@ -178,6 +201,11 @@ function redoMove() {
     }
     moveHistory.push(lastMove)
     currentTurn = currentTurn === "w" ? "b" : "w"
+    positionHistory.push(getPositionKey()) 
+    if(checkThreefoldRepetition()) {
+        createBoard()
+        return
+    }
     selectedSquare = null
     possibleMoves = []
     createBoard()
@@ -200,8 +228,6 @@ chessboard.addEventListener("click", function(event) {
         })
         selectedSquare = {row, col}
         possibleMoves = getLegalMoves(board, row, col, castlingRights, enPassantTarget)
-        console.log("Selected piece", piece)
-        console.log("legal moves", JSON.stringify(possibleMoves))
         
         document.querySelectorAll(".square").forEach(square => {
             square.classList.remove("possibleMove", "possibleCapture")
@@ -225,8 +251,6 @@ chessboard.addEventListener("click", function(event) {
         const selectedMove = possibleMoves.find(move => {
             return move.row === row && move.col === col
         })
-        console.log("clicked square", row, col)
-        console.log("selected move", selectedMove)
         if(selectedMove) {
             const from = getSquareName(selectedSquare.row, selectedSquare.col)
             const to = getSquareName(row, col)
@@ -253,7 +277,6 @@ chessboard.addEventListener("click", function(event) {
             }
             board[selectedSquare.row][selectedSquare.col] = null
             if(movingPiece[1] === "P" && (row === 0 || row === 7)) {
-                console.log("promotion activated")
                 showPromotionMenu(movingPiece[0], row, col)
                 return
             }
@@ -292,20 +315,24 @@ chessboard.addEventListener("click", function(event) {
             moveHistory[moveHistory.length - 1].castlingRightsAfter = {...castlingRights}
             moveHistory[moveHistory.length - 1].enPassantTargetAfter = enPassantTarget ? {...enPassantTarget} : null
             currentTurn = currentTurn === "w" ? "b" : "w"
+            positionHistory.push(getPositionKey())
+            console.log("postion recorded", positionHistory.length)
+            if(checkThreefoldRepetition()) {
+                createBoard()
+                return
+            }
             updateTurnDisplay()
             selectedSquare = null
             possibleMoves = []
             createBoard()
             checkGameOver()
             if(isKingInCheck(board, currentTurn)) {
-                console.log("Check")
             }
         }
     }
 })
 
 function showPromotionMenu(color, row, col) {
-    console.log("prmotion menu", color, row, col)
     promotionPending = true
     promotionSquare = {row, col}
     const choices = ["Q", "R", "B", "N"]
