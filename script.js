@@ -1,18 +1,12 @@
 import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
-let board = Array.from({length: 8}, () => Array(8).fill(null))
-
-board[0][0] = "bK"
-board[2][2] = "wK"
-board[1][1] = "wQ"
-currentTurn = "b"
-createBoard()
-checkGameOver()
+let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
 let currentTurn = "w"
 const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
 const chessboard = document.getElementById("chessboard")
+const gameMessage = document.getElementById("gameMessage")
 let moveHistory = []
 const previousMoveButton = document.getElementById("previousMoveButton")
 previousMoveButton.addEventListener("click", undoMove)
@@ -38,7 +32,7 @@ function createBoard() {
             if(piece === currentTurn + "K" && isKingInCheck(board, currentTurn)) {
                 square.classList.add("kingInCheck")
             }
-            if(piece != "") {
+            if(piece) {
                 const symbol = getPieceSymbol(piece)
                 const pieceElement = document.createElement("span")
                 pieceElement.textContent = symbol
@@ -84,9 +78,13 @@ function checkGameOver() {
     const hasMoves = hasAnyLegalMoves(board, currentTurn)
     const inCheck = isKingInCheck(board, currentTurn)
     if(!hasMoves && inCheck) {
-        console.log("CheckMate")
+        gameMessage.textContent = currentTurn === "w" ? "Checkmate! Black wins" : "Checkmate! White wins"
     } else if(!hasMoves && !inCheck) {
-        console.log("Stale,ate")
+        gameMessage.textContent = "Draw by stalemate"
+    } else if(inCheck) {
+        gameMessage.textContent = "Check"
+    } else {
+        gameMessage.textContent = ""
     }
 }
 
@@ -152,6 +150,7 @@ function redoMove() {
 }
 
 chessboard.addEventListener("click", function(event) {
+    if(!hasAnyLegalMoves(board, currentTurn)) return
     const square = event.target.closest(".square")
     if(!square) {
         return
