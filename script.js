@@ -4,6 +4,7 @@ let selectedSquare = null
 let possibleMoves = []
 let currentTurn = "w"
 let gameOver = false
+let castlingRights = {whiteKingSide: true, whiteQueenSide: true, blackKingSide: true, blackQueenSide: true}
 const whitePlayer = document.getElementById("whitePlayer")
 const blackPlayer = document.getElementById("blackPlayer")
 const chessboard = document.getElementById("chessboard")

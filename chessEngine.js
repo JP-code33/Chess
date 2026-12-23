@@ -112,7 +112,7 @@ function simulateMove(board, fromRow, fromCol, toRow, toCol) {
     return newBoard
 }
 
-export function getLegalMoves(board, row, col) {
+export function getLegalMoves(board, row, col, castlingRights = null) {
     const piece = board[row][col]
     if(!piece) {
         return []
@@ -147,7 +147,7 @@ export function hasAnyLegalMoves(board, color) {
     return false
 }
 
-export function getPieceMoves(board, row, col) {
+export function getPieceMoves(board, row, col, castlingRights = null) {
     const piece = board[row][col]
     if(!piece) {
         return[]
