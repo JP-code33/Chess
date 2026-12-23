@@ -140,9 +140,13 @@ function checkGameOver() {
     if(!hasMoves && inCheck) {
         gameOver = true
         gameMessage.textContent = currentTurn === "w" ? "Checkmate! Black wins" : "Checkmate! White wins"
+        return
+    }
+    if(checkSeventyFiveMoveRule()) {
+        return
     } else if(!hasMoves && !inCheck) {
         gameOver = true
-        gameMessage.textContent = "Draw by stalemate"
+        gameMessage.textContent = "Draw by Stalemate"
     } else if(inCheck) {
         gameMessage.textContent = "Check"
     } else {
@@ -248,6 +252,10 @@ function redoMove() {
         createBoard()
         return
     }
+    if(checkSeventyFiveMoveRule()) {
+        createBoard()
+        return
+    } 
     selectedSquare = null
     possibleMoves = []
     createBoard()
@@ -374,6 +382,10 @@ chessboard.addEventListener("click", function(event) {
                 createBoard()
                 return
             }
+            if(checkSeventyFiveMoveRule()) {
+                createBoard()
+                return
+            }
             updateTurnDisplay()
             selectedSquare = null
             possibleMoves = []
@@ -424,5 +436,14 @@ function checkFiftyMoveRule() {
         gameMessage.textContent = "Draw by 50-move rule"
         return true
     }  
+    return false
+}
+
+function checkSeventyFiveMoveRule() {
+    if(halfMoveClock >= 150) {
+        gameOver = true
+        gameMessage.textContent = "Draw by 75 move rule"
+        return true
+    }
     return false
 }
