@@ -16,6 +16,8 @@ let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
 let enPassantTarget = null
+let promotionPending = false
+let promotionSquare = null
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -161,7 +163,7 @@ function redoMove() {
     const lastMove = redoHistory.pop()
     enPassantTarget = lastMove.enPassantTargetAfter ? {...lastMove.enPassantTargetAfter} : null
     castlingRights = {...lastMove.castlingRightsAfter}
-    board[lastMove.toRow][lastMove.toCol] = lastMove.promoted ? lastMove.piece[0] + "Q" : lastMove.piece
+    board[lastMove.toRow][lastMove.toCol] = lastMove.promoted ? lastMove.piece[0] + (lastMove.promotionChoice || "Q") : lastMove.piece
     board[lastMove.fromRow][lastMove.fromCol] = null
     if(lastMove.enPassant) {
         board[lastMove.fromRow][lastMove.toCol] = null
@@ -184,7 +186,7 @@ function redoMove() {
 }
 
 chessboard.addEventListener("click", function(event) {
-    if(gameOver) return
+    if(gameOver || promotionPending) return
     const square = event.target.closest(".square")
     if(!square) {
         return
@@ -245,13 +247,11 @@ chessboard.addEventListener("click", function(event) {
                 board[row][3] = board[row][0]
                 board[row][0] = null
             }
-            if(board[row][col] === "wP" && row === 0) {
-                board[row][col] = "wQ"
-            }
-            if(board[row][col] === "bP" && row === 7) {
-                board[row][col] = "bQ"
-            }
             board[selectedSquare.row][selectedSquare.col] = null
+            if(movingPiece[1] === "P" && (row === 0 || row === 7)) {
+                showPromotionMenu(movingPiece[0], row, col)
+                return
+            }
             if(movingPiece === "wR" && selectedSquare.row === 7 && selectedSquare.col === 7) {
                 castlingRights.whiteKingSide = false
             }
@@ -298,6 +298,32 @@ chessboard.addEventListener("click", function(event) {
         }
     }
 })
+
+function showPromotionMenu(color, row, col) {
+    promotionPending = true
+    promotionSquare = {row, col}
+    const choices = ["Q", "R", "B", "N"]
+    const menu = document.createElement("div")
+    menu.classList.add("promotionMenu")
+    choices.forEach(choice => {
+        const button = document.createElement("button") 
+        button.textContent = getPieceSymbol(color + choice)
+        button.addEventListener("click", function() {
+            board[row][col] = color + choice
+            const lastMove = moveHistory[moveHistory.length - 1]
+            lastMove.promotionChoice = choice
+            promotionPending = false
+            promotionSquare = null
+            menu.remove()
+            createBoard()
+            checkGameOver()
+        })
+        menu.appendChild(button)
+    })
+    document.body.appendChild(menu
+
+    )
+}
 
 function getSquareName(row, col) {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"]
