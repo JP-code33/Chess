@@ -15,6 +15,7 @@ previousMoveButton.addEventListener("click", undoMove)
 let redoHistory = []
 const nextMoveButton = document.getElementById("nextMoveButton")
 nextMoveButton.addEventListener("click", redoMove)
+let enPassantTarget = null
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 

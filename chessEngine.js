@@ -112,18 +112,21 @@ function simulateMove(board, fromRow, fromCol, toRow, toCol) {
     return newBoard
 }
 
-export function getLegalMoves(board, row, col, castlingRights = null) {
+export function getLegalMoves(board, row, col, castlingRights = null, enPassantTarget = null) {
     const piece = board[row][col]
     if(!piece) {
         return []
     }
 
     const color = piece[0]
-    const possibleMoves = getPieceMoves(board, row, col, castlingRights) 
+    const possibleMoves = getPieceMoves(board, row, col, castlingRights, enPassantTarget) 
     const legalMoves = []
 
     for(const move of possibleMoves) {
         const newBoard = simulateMove(board, row, col, move.row, move.col)
+        if(move.enPassant) {
+            newBoard[row][move.col] = null
+        }
         if(!isKingInCheck(newBoard, color)) {
             legalMoves.push(move)
         }
@@ -132,12 +135,12 @@ export function getLegalMoves(board, row, col, castlingRights = null) {
     return legalMoves
 }
 
-export function hasAnyLegalMoves(board, color, castlingRights = null) {
+export function hasAnyLegalMoves(board, color, castlingRights = null, enPassantTarget = null) {
     for(let row = 0; row < 8; row++) {
         for(let col = 0; col < 8; col++) {
             const piece = board[row][col]
             if(piece && piece[0] === color) {
-                const moves = getLegalMoves(board, row, col, castlingRights)
+                const moves = getLegalMoves(board, row, col, castlingRights, enPassantTarget)
                 if(moves.length > 0) {
                     return true
                 }
@@ -147,7 +150,7 @@ export function hasAnyLegalMoves(board, color, castlingRights = null) {
     return false
 }
 
-export function getPieceMoves(board, row, col, castlingRights = null) {
+export function getPieceMoves(board, row, col, castlingRights = null, enPassantTarget = null) {
     const piece = board[row][col]
     if(!piece) {
         return[]
@@ -191,7 +194,18 @@ export function getPieceMoves(board, row, col, castlingRights = null) {
         }
     }
 
-    
+    if(type === "P" && enPassantTarget) {
+        const direction = color === "w" ? -1 : 1
+        if(row === (color === "w" ? 3 : 4)) {
+            for(const colOffset of [-1, 1]) {
+                const targetCol = col + colOffset
+                const targetRow = row + direction
+                if( targetCol >= 0 && targetCol < 8 && targetRow >= 0 && targetRow < 8 && enPassantTarget.row === targetRow && enPassantTarget.col === targetCol) {
+                    moves.push({row: targetRow, col: targetCol, enPassant: true})
+                }
+            }
+        }
+    }
 
     if(type === "N") {
         const directions = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]]
