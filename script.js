@@ -227,7 +227,7 @@ chessboard.addEventListener("click", function(event) {
             redoHistory = []
             const movingPiece = board[selectedSquare.row][selectedSquare.col]
             const capturedPiece = selectedMove.enPassant ? board[selectedSquare.row][col] : board[row][col]
-            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant})
+            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant, castlingRightsAfter: {...castlingRights}, enPassantTargetAfter: enPassantTarget ? {...enPassantTarget} : null})
             updateMoveHistory()
             enPassantTarget = null
             if(movingPiece[1] === "P" && Math.abs(row - selectedSquare.row) === 2) {
@@ -255,13 +255,21 @@ chessboard.addEventListener("click", function(event) {
             if(movingPiece === "wR" && selectedSquare.row === 7 && selectedSquare.col === 7) {
                 castlingRights.whiteKingSide = false
             }
-            if(movingPiece === "wR" && selectedSquare.row === 7 && selectedMove.col === 0) {
+            if(movingPiece === "wR" && selectedSquare.row === 7 && selectedSquare.col === 0) {
                 castlingRights.whiteQueenSide = false
             }
             if(movingPiece === "bR" && selectedSquare.row === 0 && selectedSquare.col === 7) {
                 castlingRights.blackKingSide = false
             }
             if(movingPiece === "bR" && selectedSquare.row === 0 && selectedSquare.col === 0) {
+                castlingRights.blackQueenSide = false
+            }
+            if(movingPiece === "wK") {
+                castlingRights.whiteKingSide = false
+                castlingRights.whiteQueenSide = false
+            }
+            if(movingPiece === "bK") {
+                castlingRights.blackKingSide = false
                 castlingRights.blackQueenSide = false
             }
             if(capturedPiece === "wR" && row === 7 && col === 7) {
