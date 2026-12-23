@@ -200,6 +200,8 @@ chessboard.addEventListener("click", function(event) {
         })
         selectedSquare = {row, col}
         possibleMoves = getLegalMoves(board, row, col, castlingRights, enPassantTarget)
+        console.log("Selected piece", piece)
+        console.log("legal moves", JSON.stringify(possibleMoves))
         
         document.querySelectorAll(".square").forEach(square => {
             square.classList.remove("possibleMove", "possibleCapture")
@@ -223,6 +225,8 @@ chessboard.addEventListener("click", function(event) {
         const selectedMove = possibleMoves.find(move => {
             return move.row === row && move.col === col
         })
+        console.log("clicked square", row, col)
+        console.log("selected move", selectedMove)
         if(selectedMove) {
             const from = getSquareName(selectedSquare.row, selectedSquare.col)
             const to = getSquareName(row, col)
@@ -249,6 +253,7 @@ chessboard.addEventListener("click", function(event) {
             }
             board[selectedSquare.row][selectedSquare.col] = null
             if(movingPiece[1] === "P" && (row === 0 || row === 7)) {
+                console.log("promotion activated")
                 showPromotionMenu(movingPiece[0], row, col)
                 return
             }
@@ -300,6 +305,7 @@ chessboard.addEventListener("click", function(event) {
 })
 
 function showPromotionMenu(color, row, col) {
+    console.log("prmotion menu", color, row, col)
     promotionPending = true
     promotionSquare = {row, col}
     const choices = ["Q", "R", "B", "N"]
