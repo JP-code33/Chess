@@ -160,7 +160,7 @@ function redoMove() {
         board[lastMove.fromRow][5] = board[lastMove.fromRow][7]
         board[lastMove.fromRow][7] = null
     }
-    if(lastMove.castle === "queenSid") {
+    if(lastMove.castle === "queenSide") {
         board[lastMove.fromRow][3] = board[lastMove.fromRow][0]
         board[lastMove.fromRow][0] = null
     }
