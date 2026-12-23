@@ -119,7 +119,7 @@ export function getLegalMoves(board, row, col, castlingRights = null) {
     }
 
     const color = piece[0]
-    const possibleMoves = getPieceMoves(board, row, col) 
+    const possibleMoves = getPieceMoves(board, row, col, castlingRights) 
     const legalMoves = []
 
     for(const move of possibleMoves) {
@@ -132,12 +132,12 @@ export function getLegalMoves(board, row, col, castlingRights = null) {
     return legalMoves
 }
 
-export function hasAnyLegalMoves(board, color) {
+export function hasAnyLegalMoves(board, color, castlingRights = null) {
     for(let row = 0; row < 8; row++) {
         for(let col = 0; col < 8; col++) {
             const piece = board[row][col]
             if(piece && piece[0] === color) {
-                const moves = getLegalMoves(board, row, col)
+                const moves = getLegalMoves(board, row, col, castlingRights)
                 if(moves.length > 0) {
                     return true
                 }
@@ -226,6 +226,21 @@ export function getPieceMoves(board, row, col, castlingRights = null) {
                     continue
                 }
                 addMove(row + rowChange, col + colChange)
+            }
+        }
+    }
+
+    if(type === "K" && castlingRights) {
+        const enemyColor = color === "w" ? "b" : "w"
+        const startingRow = color === "w" ? 7 : 0
+        if(row === startingRow && col === 4 && !isKingInCheck(board, color)) {
+            const kingSideRight = color === "w" ? castlingRights.whiteKingSide : castlingRights.blackKingSide
+            if(kingSideRight && board[startingRow][7] === color + "R" && !board[startingRow][5] && !board[startingRow][6] && !isSquareAttacked(board, startingRow, 5, enemyColor) && !isSquareAttacked(board, startingRow, 6, enemyColor)) {
+                moves.push({row: startingRow, col: 6, castle: "kingSide"})
+            }
+            const queenSideRight = color === "w" ? castlingRights.whiteQueenSide : castlingRights.blackQueenSide
+            if(queenSideRight && board[startingRow][0] === color + "R" && !board[startingRow][1] && !board[startingRow][2] && !board[startingRow][3] && !isSquareAttacked(board, startingRow, 3, enemyColor) && !isSquareAttacked(board, startingRow, 2, enemyColor)) {
+                moves.push({row: startingRow, col: 2, castle: "queenSide"})
             }
         }
     }
