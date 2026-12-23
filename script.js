@@ -1,5 +1,12 @@
 import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
-let board = createStartingBoard()
+let board = Array.from({length: 8}, () => Array(8).fill(null))
+
+board[0][0] = "bK"
+board[2][2] = "wK"
+board[1][1] = "wQ"
+currentTurn = "b"
+createBoard()
+checkGameOver()
 let selectedSquare = null
 let possibleMoves = []
 let currentTurn = "w"
@@ -202,6 +209,7 @@ chessboard.addEventListener("click", function(event) {
             selectedSquare = null
             possibleMoves = []
             createBoard()
+            checkGameOver()
             if(isKingInCheck(board, currentTurn)) {
                 console.log("Check")
             }
