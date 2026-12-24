@@ -421,9 +421,23 @@ function showPromotionMenu(color, row, col) {
             lastMove.promotionChoice = choice
             lastMove.notation += "=" + choice
             updateMoveHistory()
+            currentTurn = currentTurn === "w" ? "b" : "w"
+            const opponentInCheck = isKingInCheck(board, currentTurn)
+            const opponentHasMoves = hasAnyLegalMoves(board, currentTurn, castlingRights, enPassantTarget)
+            if(opponentInCheck && !opponentHasMoves) {
+                lastMove.notation += "#"
+            } else if(opponentInCheck) {
+                lastMove.notation += "+"
+            }
+            updateMoveHistory()
             promotionPending = false
             promotionSquare = null
             menu.remove()
+            positionHistory.push(getPositionKey())
+            if(checkThreefoldRepetition() || checkFiftyMoveRule() || checkSeventyFiveMoveRule()) {
+                createBoard()
+                return
+            }
             createBoard()
             checkGameOver()
         })
