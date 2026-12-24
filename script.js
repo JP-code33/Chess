@@ -373,6 +373,14 @@ chessboard.addEventListener("click", function(event) {
             moveHistory[moveHistory.length - 1].castlingRightsAfter = {...castlingRights}
             moveHistory[moveHistory.length - 1].enPassantTargetAfter = enPassantTarget ? {...enPassantTarget} : null
             currentTurn = currentTurn === "w" ? "b" : "w"
+            const opponentInCheck = isKingInCheck(board, currentTurn)
+            const opponentHasMoves = hasAnyLegalMoves(board, currentTurn. castlingRights, enPassantTarget)
+            if(opponentInCheck && !opponentHasMoves) {
+                moveHistory[moveHistory.length - 1].notation += "#"
+            } else if(opponentInCheck) {
+                moveHistory[moveHistory.length - 1].notation += "+"
+            }
+            updateMoveHistory()
             positionHistory.push(getPositionKey())
             console.log("postion recorded", positionHistory.length)
             if(checkThreefoldRepetition()) {
