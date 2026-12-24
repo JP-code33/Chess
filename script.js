@@ -170,12 +170,12 @@ function updateMoveHistory() {
         const moveNumber = document.createElement("span")
         moveNumber.textContent = `${Math.floor(i / 2) + 1}.`
         const whiteMove = document.createElement("span")
-        whiteMove.textContent = `${moveHistory[i].from} → ${moveHistory[i].to}`
+        whiteMove.textContent = moveHistory[i].notation
         moveRow.appendChild(moveNumber)
         moveRow.appendChild(whiteMove)
         if(moveHistory[i + 1]) {
             const blackMove = document.createElement("span") 
-            blackMove.textContent = `${moveHistory[i + 1].from} → ${moveHistory[i + 1].to}`
+            blackMove.textContent = moveHistory[i + 1].notation
             moveRow.appendChild(blackMove)
         }
         historyElement.appendChild(moveRow)
@@ -308,13 +308,14 @@ chessboard.addEventListener("click", function(event) {
             redoHistory = []
             const movingPiece = board[selectedSquare.row][selectedSquare.col]
             const capturedPiece = selectedMove.enPassant ? board[selectedSquare.row][col] : board[row][col]
+            const notation = getMoveNotation(movingPiece, row, col, capturedPiece)
             const halfmoveClockBefore = halfMoveClock
             if(movingPiece[1] === "P" || capturedPiece) {
                 halfMoveClock = 0
             } else {
                 halfMoveClock++
             }
-            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant, castlingRightsAfter: {...castlingRights}, enPassantTargetAfter: enPassantTarget ? {...enPassantTarget} : null, halfmoveClockBefore: halfmoveClockBefore, halfMoveClockAfter: halfMoveClock})
+            moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: selectedSquare.row, fromCol: selectedSquare.col, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant, castlingRightsAfter: {...castlingRights}, enPassantTargetAfter: enPassantTarget ? {...enPassantTarget} : null, halfmoveClockBefore: halfmoveClockBefore, halfMoveClockAfter: halfMoveClock, notation: notation})
             updateMoveHistory()
             enPassantTarget = null
             if(movingPiece[1] === "P" && Math.abs(row - selectedSquare.row) === 2) {
@@ -427,6 +428,25 @@ function getSquareName(row, col) {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"]
     const rank = 8 - row
     return files[col] + rank
+}
+
+function getMoveNotation(piece, toRow, toCol, capturedPiece) {
+    const files = ["a", "b", "c", "d", "e", "f", "g", "h"]
+    const pieceType = piece[1]
+    const destination = getSquareName(toRow, toCol)
+    if(pieceType === "P") {
+        if(capturedPiece) {
+            return files[toCol] + "x" + destination
+        }
+        return destination
+    }
+    const symbols = {K: "K", Q: "Q", R: "R", B: "B", N: "N"}
+    let notation = symbols[pieceType]
+    if(capturedPiece) {
+        notation += "x"
+    }
+    notation += destination
+    return notation
 }
 
 function checkFiftyMoveRule() {
