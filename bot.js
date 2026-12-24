@@ -34,9 +34,12 @@ export function getAllLegalmoves(board, color, castlingRights, enPassantTarget) 
     return allMoves
 }
 
-export function simulateMove(board, move) {
+export function simulateMove(board, move, castlingRights) {
     const newBoard = board.map(row => [...row])
     const piece = newBoard[move.fromRow][move.fromCol]
+    const capturedPiece = move.enPassant ? newBoard[move.fromRow][move.toCol] : newBoard[move.toRow][move.toCol]
+    const newCastlingRights = updateCastlingRights(castlingRights, move, piece, capturedPiece)
+    const newEnPassantTarget = getNewEnPassantTarget(move, piece)
     newBoard[move.toRow][move.toCol] = piece
     if(piece[1] === "P" && (move.toRow === 0 || move.toRow === 7)) {
         newBoard[move.toRow][move.toCol] = piece[0] + "Q"
@@ -55,5 +58,45 @@ export function simulateMove(board, move) {
             newBoard[row][0] = null
         }
     }
-    return newBoard
+    return {board: newBoard, castlingRights: newCastlingRights, enPassantTarget: newEnPassantTarget}
+}
+
+export function getNewEnPassantTarget(move, piece) {
+    if(piece[1] === "P" && Math.abs(move.toRow - move.fromRow) === 2) {
+        return {row: (move.fromRow + move.toRow) / 2, col: move.fromCol}
+    }
+    return null
+}
+
+export function copyCastlingRights(castlingRights) {
+    return {...castlingRights}
+}
+
+export function updateCastlingRights(castlingRights, move, piece, capturedPiece) {
+    const newRights = copyCastlingRights(castlingRights)
+    if(piece === "wK") {
+        newRights.whiteKingSide = false
+        newRights.whiteQueenSide = false
+    }
+    if(piece === "bK") {
+        newRights.blackKingSide = false
+        newRights.blackQueenSide = false
+    }
+    if(piece === "wR") {
+        if(move.fromRow === 7 && move.fromCol === 0) newRights.whiteQueenSide = false
+        if(move.fromRow === 7 && move.fromCol === 7) newRights.whiteKingSide = false
+    }
+    if(piece === "bR") {
+        if(move.fromRow === 0 && move.fromCol === 0) newRights.blackQueenSide = false
+        if(move.fromRow === 0 && move.fromCol === 7) newRights.blackKingSide = false
+    }
+    if(capturedPiece === "wR") {
+        if(move.toRow === 7 && move.toCol === 0) newRights.whiteQueenSide = false
+        if(move.toRow === 7 && move.toCol === 7) newRights.whiteKingSide = false
+    }
+    if(capturedPiece === "bR") {
+        if(move.toRow === 0 && move.toCol === 0) newRights.blackQueenSide = false
+        if(move.toRow === 0 && move.toCol === 7) newRights.blackKingSide = false
+    }
+    return newRights
 }
