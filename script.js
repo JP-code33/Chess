@@ -308,7 +308,7 @@ chessboard.addEventListener("click", function(event) {
             redoHistory = []
             const movingPiece = board[selectedSquare.row][selectedSquare.col]
             const capturedPiece = selectedMove.enPassant ? board[selectedSquare.row][col] : board[row][col]
-            const notation = getMoveNotation(movingPiece, row, col, capturedPiece)
+            const notation = getMoveNotation(movingPiece, selectedSquare.row, selectedSquare.col, row, col, capturedPiece)
             const halfmoveClockBefore = halfMoveClock
             if(movingPiece[1] === "P" || capturedPiece) {
                 halfMoveClock = 0
@@ -374,7 +374,7 @@ chessboard.addEventListener("click", function(event) {
             moveHistory[moveHistory.length - 1].enPassantTargetAfter = enPassantTarget ? {...enPassantTarget} : null
             currentTurn = currentTurn === "w" ? "b" : "w"
             const opponentInCheck = isKingInCheck(board, currentTurn)
-            const opponentHasMoves = hasAnyLegalMoves(board, currentTurn. castlingRights, enPassantTarget)
+            const opponentHasMoves = hasAnyLegalMoves(board, currentTurn, castlingRights, enPassantTarget)
             if(opponentInCheck && !opponentHasMoves) {
                 moveHistory[moveHistory.length - 1].notation += "#"
             } else if(opponentInCheck) {
@@ -438,7 +438,7 @@ function getSquareName(row, col) {
     return files[col] + rank
 }
 
-function getMoveNotation(piece, toRow, toCol, capturedPiece) {
+function getMoveNotation(piece, fromRow, fromCol, toRow, toCol, capturedPiece) {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"]
     const pieceType = piece[1]
     const destination = getSquareName(toRow, toCol)
@@ -450,6 +450,29 @@ function getMoveNotation(piece, toRow, toCol, capturedPiece) {
     }
     const symbols = {K: "K", Q: "Q", R: "R", B: "B", N: "N"}
     let notation = symbols[pieceType]
+    const otherPieces = []
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const otherPiece = board[row][col]
+            if(otherPiece && otherPiece === piece && (row !== fromRow || col !== fromCol)) {
+                const moves = getLegalMoves(board, row, col, castlingRights, enPassantTarget)
+                if(moves.some(move => move.row === toRow && move.col === toCol)) {
+                    otherPieces.push({row, col})
+                }
+            }
+        }
+    }
+    if(otherPieces.length > 0) {
+        const sameFile = otherPieces.some(other => other.col === fromCol)
+        const sameRank = otherPieces.some(other => other.row === fromRow)
+        if(!sameFile) {
+            notation += files[fromCol]
+        } else if(!sameRank) {
+            notation += (8 - fromRow)
+        } else {
+            notation += files[fromCol] + (8 - fromRow)
+        }
+    }
     if(capturedPiece) {
         notation += "x"
     }
