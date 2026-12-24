@@ -419,6 +419,8 @@ function showPromotionMenu(color, row, col) {
             board[row][col] = color + choice
             const lastMove = moveHistory[moveHistory.length - 1]
             lastMove.promotionChoice = choice
+            lastMove.notation += "=" + choice
+            updateMoveHistory()
             promotionPending = false
             promotionSquare = null
             menu.remove()
