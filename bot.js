@@ -1,8 +1,8 @@
-import { getLegalMoves } from "./chessEngine"
+import { getLegalMoves } from "./chessEngine.js"
 
 const pieceValues = {P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000}
 
-export function evaluationBoard(board) {
+export function evaluateBoard(board) {
     let score = 0
     for(let row = 0; row < 8; row++) {
         for(let col = 0; col < 8; col++) {
@@ -20,7 +20,7 @@ export function evaluationBoard(board) {
     return score
 }
 
-export function getAllLegalmoves(board, color, castlingRights, enPassantTarget) {
+export function getAllLegalMoves(board, color, castlingRights, enPassantTarget) {
     const allMoves = []
     for(let row = 0; row < 8; row++) {
         for(let col = 0; col < 8; col++) {
