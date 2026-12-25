@@ -28,6 +28,9 @@ console.log("simulated board", testPostition.board)
 console.log("original caslting rights", castlingRights)
 console.log("simualated casltin rihts", testPostition.castlingRights)
 console.log("new en passant target", testPostition.enPassantTarget)
+console.log("original pawn", board[6][0])
+console.log("simulated pawn", testPostition.board[5][0])
+console.log("original square after simualtiuon", board[6][0])
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
