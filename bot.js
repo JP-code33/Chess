@@ -139,3 +139,18 @@ export function minimax(board, depth, maximizingPlayer, castlingRights, enPassan
         return bestScore
     }
 }
+
+export function getBestMove(board, depth, castlingRights, enPassantTarget) {
+    const moves = getAllLegalMoves(board, "b", castlingRights, enPassantTarget)
+    let bestMove = null
+    let bestScore = Infinity
+    for(const move of moves) {
+        const result = simulateMove(board, move, castlingRights)
+        const score = minimax(result.board, depth - 1, true, result.castlingRights, result.enPassantTarget)
+        if(score < bestScore) {
+            bestScore = score
+            bestMove = move 
+        }
+    }
+    return bestMove
+}

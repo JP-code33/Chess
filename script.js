@@ -1,5 +1,5 @@
 import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
-import { evaluateBoard, getAllLegalMoves, getNewEnPassantTarget, simulateMove, updateCastlingRights, minimax } from "./bot.js"
+import { evaluateBoard, getAllLegalMoves, getNewEnPassantTarget, simulateMove, updateCastlingRights, minimax, getBestMove } from "./bot.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
@@ -21,6 +21,11 @@ let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
 let halfMoveClock = 0
+const botTestBoard = createStartingBoard()
+console.time("bot move")
+const bestMove = getBestMove(botTestBoard, 2, castlingRights, null)
+console.log("bot's best move", bestMove)
+console.timeEnd("bot move")
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
