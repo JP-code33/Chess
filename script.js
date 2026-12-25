@@ -1,5 +1,5 @@
 import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
-import { getAllLegalMoves, simulateMove } from "./bot.js"
+import { getAllLegalMoves, getNewEnPassantTarget, simulateMove, updateCastlingRights } from "./bot.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
@@ -31,6 +31,29 @@ console.log("new en passant target", testPostition.enPassantTarget)
 console.log("original pawn", board[6][0])
 console.log("simulated pawn", testPostition.board[5][0])
 console.log("original square after simualtiuon", board[6][0])
+const testKingMove = testMoves.find(move => move.fromRow === 7 && move.fromCol === 4)
+console.log("king move", testKingMove)
+const testRights = updateCastlingRights(castlingRights, {fromRow: 7, fromCol: 4, toRow: 6, toCol: 4}, "wK", null)
+console.log("caslting rights after king move", testRights)
+console.log("original caslting rights", castlingRights)
+const testRookMove = updateCastlingRights(castlingRights, {fromRow: 7, fromCol: 7, toRow: 6, toCol: 7}, "wR", null)
+console.log("After white rook moves", testRookMove)
+const testCaptureRook = updateCastlingRights(castlingRights, {fromRow: 0, fromCol: 0, toRow: 7, toCol: 0}, "bQ", "wR")
+console.log("after capturing white a1 rook", testCaptureRook)
+const testPawnMove = {fromRow: 6, fromCol: 4, toRow: 4, toCol: 4}
+const testEnPassant = getNewEnPassantTarget(testPawnMove, "wP")
+console.log("en passant target", testEnPassant)
+const testBoard = createStartingBoard()
+testBoard[6][4] = null
+testBoard[4][4] = "wP"
+testBoard[4][3] = "bP"
+const enPassantMove = {fromRow: 4, fromCol: 3, toRow: 5, toCol: 4, enPassant: true}
+const enPassantResult = simulateMove(testBoard, enPassantMove, castlingRights)
+console.log("en passant result", enPassantResult)
+console.log("en passant board", enPassantResult.board)
+console.log("pawn after en passant", enPassantResult.board[5][4])
+console.log("captured pawn square", enPassantResult.board[4][4])
+console.log("original board pawn", testBoard[4][4])
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
