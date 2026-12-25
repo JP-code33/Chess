@@ -50,6 +50,8 @@ export function simulateMove(board, move, castlingRights) {
     }
     if(move.castle) {
         const row = move.fromRow
+        console.log("castle type", move.castle)
+        console.log("rook b4 caslting", newBoard[row][7])
         if(move.toCol > move.fromCol) {
             newBoard[row][5] = newBoard[row][7]
             newBoard[row][7] = null
