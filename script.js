@@ -1,5 +1,5 @@
 import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
-import { evaluationBoard } from "./bot.js"
+import { getAllLegalMoves, simulateMove } from "./bot.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
@@ -21,6 +21,13 @@ let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
 let halfMoveClock = 0
+const testMoves = getAllLegalMoves(board, "w", castlingRights, enPassantTarget)
+const testPostition = simulateMove(board, testMoves[0], castlingRights)
+console.log("original board", board)
+console.log("simulated board", testPostition.board)
+console.log("original caslting rights", castlingRights)
+console.log("simualated casltin rihts", testPostition.castlingRights)
+console.log("new en passant target", testPostition.enPassantTarget)
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
