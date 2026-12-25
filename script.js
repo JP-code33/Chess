@@ -21,13 +21,13 @@ let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
 let halfMoveClock = 0
-const evaluationBoard = createStartingBoard()
-console.log("Starting position score", evaluateBoard(evaluationBoard))
-evaluationBoard[6][0] = null
-console.log("after removing white pawn", evaluateBoard(evaluationBoard))
+const castleBoard = createStartingBoard()
+castleBoard[7][5] = null
+castleBoard[7][6] =null
+const testCastleMoves = getAllLegalMoves(castleBoard, "w", castlingRights, null)
+console.log("white caslting mvoes", testCastleMoves.filter(move => move.castle))
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
-
 
 function createBoard() {
     chessboard.innerHTML = ""
