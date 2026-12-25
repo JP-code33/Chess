@@ -1,4 +1,4 @@
-import { getLegalMoves } from "./chessEngine.js"
+import { getLegalMoves, isKingInCheck, hasAnyLegalMoves } from "./chessEngine.js"
 
 const pieceValues = {P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000}
 
@@ -50,8 +50,6 @@ export function simulateMove(board, move, castlingRights) {
     }
     if(move.castle) {
         const row = move.fromRow
-        console.log("castle type", move.castle)
-        console.log("rook b4 caslting", newBoard[row][7])
         if(move.toCol > move.fromCol) {
             newBoard[row][5] = newBoard[row][7]
             newBoard[row][7] = null
@@ -101,4 +99,43 @@ export function updateCastlingRights(castlingRights, move, piece, capturedPiece)
         if(move.toRow === 0 && move.toCol === 7) newRights.blackKingSide = false
     }
     return newRights
+}
+
+export function minimax(board, depth, maximizingPlayer, castlingRights, enPassantTarget, alpha = -Infinity, beta = Infinity) {
+    const color = maximizingPlayer ? "w" : "b"
+    const moves = getAllLegalMoves(board, color, castlingRights, enPassantTarget)
+    if(moves.length === 0) {
+        if(isKingInCheck(board, color)) {
+            return maximizingPlayer ? -100000 - depth : 100000 + depth
+        }
+        return 0
+    }
+    if(depth === 0) {
+        return evaluateBoard(board)
+    }
+    if(maximizingPlayer) {
+        let bestScore = -Infinity
+        for(const move of moves) {
+            const result = simulateMove(board, move, castlingRights)
+            const score = minimax(result.board, depth - 1, false, result.castlingRights, result.enPassantTarget, alpha, beta)
+            bestScore = Math.max(bestScore, score)
+            alpha = Math.max(alpha, bestScore)
+            if(beta <= alpha) {
+                break
+            }
+        }
+        return bestScore
+    } else {
+        let bestScore = Infinity
+        for(const move of moves) {
+            const result = simulateMove(board, move, castlingRights)
+            const score = minimax(result.board, depth - 1, true, result.castlingRights, result.enPassantTarget, alpha, beta)
+            bestScore = Math.min(bestScore, score)
+            beta = Math.min(beta, bestScore)
+            if(beta <= alpha) {
+                break
+            }
+        }
+        return bestScore
+    }
 }
