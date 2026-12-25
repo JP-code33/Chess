@@ -1,5 +1,5 @@
 import { createStartingBoard, getPieceMoves, findKing, isSquareAttacked, isKingInCheck, getPieceAttacks, getLegalMoves, hasAnyLegalMoves} from "./chessEngine.js"
-import { getAllLegalMoves, getNewEnPassantTarget, simulateMove, updateCastlingRights } from "./bot.js"
+import { evaluateBoard, getAllLegalMoves, getNewEnPassantTarget, simulateMove, updateCastlingRights } from "./bot.js"
 let board = createStartingBoard()
 let selectedSquare = null
 let possibleMoves = []
@@ -21,14 +21,10 @@ let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
 let halfMoveClock = 0
-const promotionBoard = createStartingBoard()
-promotionBoard[0][0] = null
-promotionBoard[1][0] = "wP"
-const promotionMove = {fromRow: 1, fromCol: 0, toRow: 0, toCol: 0}
-console.log("pawn b4 promotion", promotionBoard[1][0])
-const promotionResult = simulateMove(promotionBoard, promotionMove, castlingRights)
-console.log("promoted piece", promotionResult.board[0][0])
-console.log("original pawn square", promotionResult.board[1][0])
+const evaluationBoard = createStartingBoard()
+console.log("Starting position score", evaluateBoard(evaluationBoard))
+evaluationBoard[6][0] = null
+console.log("after removing white pawn", evaluateBoard(evaluationBoard))
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
