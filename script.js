@@ -21,11 +21,6 @@ let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
 let halfMoveClock = 0
-const botTestBoard = createStartingBoard()
-console.time("bot move")
-const bestMove = getBestMove(botTestBoard, 2, castlingRights, null)
-console.log("bot's best move", bestMove)
-console.timeEnd("bot move")
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -270,7 +265,7 @@ function redoMove() {
 }
 
 chessboard.addEventListener("click", function(event) {
-    if(gameOver || promotionPending) return
+    if(gameOver || promotionPending || currentTurn === "b") return
     const square = event.target.closest(".square")
     if(!square) {
         return
@@ -308,6 +303,7 @@ chessboard.addEventListener("click", function(event) {
             return move.row === row && move.col === col
         })
         if(selectedMove) {
+            applyMove(selectedMove, selectedSquare.row, selectedSquare.col)
             const from = getSquareName(selectedSquare.row, selectedSquare.col)
             const to = getSquareName(row, col)
             redoHistory = []
@@ -410,6 +406,95 @@ chessboard.addEventListener("click", function(event) {
         }
     }
 })
+
+function applyMove(selectedMove, fromRow, fromCol, isBot = false) {
+    const row  = selectedMove.row
+    const col = selectedMove.col
+    const from = getSquareName(fromRow, fromCol)
+    const to = getSquareName(row, col)
+    redoHistory = []
+    const movingPiece = board[fromRow][fromCol]
+    const capturedPiece = selectedMove.enPassant ? board[fromRow][col] : board[row][col]
+    const notation = getMoveNotation(movingPiece, fromRow, fromCol, row, col, capturedPiece)
+    const halfmoveClockBefore = halfMoveClock
+    if(movingPiece[1] === "P" || capturedPiece) {
+        halfMoveClock = 0
+    } else {
+        halfMoveClock++
+    }
+    moveHistory.push({from: from, to: to, piece: movingPiece, fromRow: fromRow, fromCol: fromCol, toRow: row, toCol: col, capturedPiece: capturedPiece, promoted: movingPiece[1] === "P" && (row === 0 || row === 7), castlingRightsBefore: {...castlingRights}, castle: selectedMove.castle, enPassantTargetBefore: enPassantTarget ? {...enPassantTarget} : null, enPassant: selectedMove.enPassant, castlingRightsAfter: {...castlingRights}, enPassantTargetAfter: enPassantTarget ? {...enPassantTarget} : null, halfmoveClockBefore: halfmoveClockBefore, halfMoveClockAfter: halfMoveClock, notation: notation})
+    enPassant = null
+    if(movingPiece[1] === "P" && Math.abs(row - fromRow) === 2) {
+        enPassantTarget = {row: (row + fromRow) / 2, col: col}
+    }
+    board[row][col] = board[fromRow][fromCol]
+    if(movingPiece[1] === "P" && (row === 0 || row === 7)) {
+        if(isBot) {
+            board[row][col] = movingPiece[0] + "Q"
+            moveHistory[moveHistory.length - 1].notation += "=Q"
+        } else {
+            showPromotionMenu(row, col)
+            return
+        }
+    }
+    if(selectedMove.enPassant) {
+        board[fromRow][col] = null
+    }
+    if(selectedMove.castle === "kingSide") {
+        board[row][5] = board[row][7]
+        borad[row][7] = null
+    }
+    if(selectedMove.castle === "queenSide") {
+        board[row][3] = board[row][0]
+        board[row][0] = null
+    }
+    board[fromRow][fromCol]
+    if(movingPiece === "wR" && from === 7 && fromCol === 7) {
+        castlingRights.whiteKingSide = false
+    }
+    if(movingPiece === "wR" && fromRow === 7 && fromCol === 0) {
+        castlingRights.whiteQueenSide = false
+    }
+    if(movingPiece === "bR" && fromRow === 0 && fromCol === 7) {
+        castlingRights.blackKingSide = false
+    }
+    if(movingPiece === "bR" && fromRow === 0 && fromCol === 0) {
+        castlingRights.blackQueenSide = false
+    }
+    if(movingPiece === "wK") {
+        castlingRights.whiteKingSide = false
+        castlingRights.whiteQueenSide = false
+    }
+    if(movingPiece === "bK") {
+        castlingRights.blackKingSide = false
+        castlingRights.blackQueenSide = false
+    }
+    if(capturedPiece === "wR" && row === 7 && col === 7) {
+        castlingRights.whiteKingSide = false
+    }
+    if(capturedPiece === "wR" && row === 7 && col === 0) {
+        castlingRights.whiteQueenSide = false
+    }
+    if(capturedPiece === "bR" && row === 0 && col === 7) {
+        castlingRights.blackKingSide = false
+    }
+    if(capturedPiece === "bR" && row === 0 && col === 0) {
+        castlingRights.blackQueenSide = false
+    }
+    moveHistory[moveHistory.length - 1].castlingRightsAfter = {...castlingRights}
+    moveHistory[moveHistory.length - 1].enPassantTargetAfter = enPassantTarget ? {...enPassantTarget} : null
+    currentTurn = currentTurn === "w" ? "b" : "w"
+    const opponentColor = currentTurn
+    const inCheck = isKingInCheck(board, opponentColor)
+    const hasMoves = hasAnyLegalMoves(board, opponentColor, castlingRights, enPassantTarget)
+    if(inCheck) {
+        moveHistory[moveHistory.length - 1].notation += hasMoves ? "+" : "#"
+    }
+    selectedSquare = null
+    possibleMoves = []
+    updateMoveHistory()
+    createBoard()
+}
 
 function showPromotionMenu(color, row, col) {
     promotionPending = true
@@ -518,4 +603,15 @@ function checkSeventyFiveMoveRule() {
         return true
     }
     return false
+}
+
+function makeBotMove() {
+    if(gameOver || currentTurn !== "b") {
+        return
+    }
+    const move = getBestMove(board, 2, castlingRights, enPassantTarget)
+    if(!move) {
+        return
+    }
+    console.log("bot chose", move)
 }
