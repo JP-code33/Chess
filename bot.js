@@ -14,6 +14,13 @@ export function evaluateBoard(board) {
                 } else {
                     score -= value
                 }
+                if(piece[1] === "N" || piece[1] === "B") {
+                const startingRow = piece[0] === "w" ? 7 : 0
+                const startingCol = piece[1] === "N" ? [1, 6] : [2, 5]
+                if(row !== startingRow || !startingCol.includes(col)) {
+                    score += piece[0] === "w" ? 30 : -30
+                    }
+                }
             }
         }
     }
