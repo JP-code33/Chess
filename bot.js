@@ -52,24 +52,27 @@ export function evaluateBoard(board) {
     for(let row = 0; row < 8; row++) {
         for(let col = 0; col < 8; col++) {
             const piece = board[row][col]
-            if(!piece) continue
-            const enemyColor = piece[0] === "w" ? "b" : "w"
+            if(!piece || piece[1] === "K") continue
+            const enemyColor = piece[1] === "w" ? "b" : "w"
+            const friendlyColor = piece[0]
             let isAttacked = false
-            for(let enemyRow = 0; enemyRow < 8; enemyRow++) {
-                for(let enemyCol = 0; enemyCol < 8; enemyCol++) {
-                    const enemyPiece = board[enemyRow][enemyCol]
-                    if(enemyPiece && enemyPiece[0] === enemyColor) {
-                        const attacks = getPieceAttacks(board, enemyRow, enemyCol)
-                        if(attacks.some(move => move.row === row && move.col === col)) {
-                            isAttacked = true
-                        }
+            let isDefended = false
+            for(let r = 0; r < 8; r++) {
+                for(let c = 0; c < 8; c++) {
+                    const otherPiece = board[r][c]
+                    if(!otherPiece) continue
+                    const attacks = getPieceAttacks(board, r, c)
+                    if(attacks.some(move => move.row === row && move.col === col)) {
+                        isAttacked = true
+                    } else if(otherPiece[0] === friendlyColor && (r !== row || c !== col)) {
+                        isDefended = true
                     }
                 }
             }
-            if(isAttacked) {
-                const penalty = pieceValues[piece[1]] * 0.15
+            if(isAttacked && !isDefended) {
+                const penalty = pieceValues[piece[1]] * 0.3
                 score += piece[0] === "w" ? -penalty : penalty
-            }
+            } 
         }
     }
     return score
