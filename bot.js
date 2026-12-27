@@ -21,6 +21,12 @@ export function evaluateBoard(board) {
                     score += piece[0] === "w" ? 30 : -30
                     }
                 }
+                const attacks = getPieceAttacks(board, row, col) 
+                attacks.forEach(move => {
+                    if([3, 4].includes(move.row) && [3, 4].includes(move.col)) {
+                        score += piece[0] === "w" ? 10 : -10
+                    }
+                })
                 if([3, 4].includes(row) && [3, 4].includes(col)) {
                     score += piece[0] === "w" ? 20 : -20
                 }
