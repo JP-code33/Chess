@@ -21,6 +21,20 @@ export function evaluateBoard(board) {
                     score += piece[0] === "w" ? 30 : -30
                     }
                 }
+                if([3, 4].includes(row) && [3, 4].includes(col)) {
+                    score += piece[0] === "w" ? 20 : -20
+                }
+            }
+        }
+    }
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(piece === "wK" && row === 7 && (col === 6 || col ===2)) {
+                score += 40
+            }
+            if(piece === "bK" && row === 0 && (col === 6 || col === 2)) {
+                score -= 40
             }
         }
     }
