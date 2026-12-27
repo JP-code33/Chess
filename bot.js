@@ -1,4 +1,4 @@
-import { getLegalMoves, isKingInCheck, hasAnyLegalMoves } from "./chessEngine.js"
+import { getLegalMoves, isKingInCheck, hasAnyLegalMoves, getPieceAttacks } from "./chessEngine.js"
 
 const pieceValues = {P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000}
 
@@ -23,6 +23,11 @@ export function evaluateBoard(board) {
                 }
                 if([3, 4].includes(row) && [3, 4].includes(col)) {
                     score += piece[0] === "w" ? 20 : -20
+                }
+                if(piece[1] === "P") {
+                    const advancement = piece[0] === "w" ? 6 - row : row - 1
+                    const fileMultiplier = [3, 4].includes(col) ? 8 : [2, 5].includes(col) ? 5 : 2
+                    score += piece[0] === "w" ? advancement * fileMultiplier : -advancement * fileMultiplier
                 }
             }
         }
