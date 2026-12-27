@@ -49,6 +49,29 @@ export function evaluateBoard(board) {
             }
         }
     }
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(!piece) continue
+            const enemyColor = piece[0] === "w" ? "b" : "w"
+            let isAttacked = false
+            for(let enemyRow = 0; enemyRow < 8; enemyRow++) {
+                for(let enemyCol = 0; enemyCol < 8; enemyCol++) {
+                    const enemyPiece = board[enemyRow][enemyCol]
+                    if(enemyPiece && enemyPiece[0] === enemyColor) {
+                        const attacks = getPieceAttacks(board, enemyRow, enemyCol)
+                        if(attacks.some(move => move.row === row && move.col === col)) {
+                            isAttacked = true
+                        }
+                    }
+                }
+            }
+            if(isAttacked) {
+                const penalty = pieceValues[piece[1]] * 0.15
+                score += piece[0] === "w" ? -penalty : penalty
+            }
+        }
+    }
     return score
 }
 

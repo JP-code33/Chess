@@ -334,6 +334,7 @@ function applyMove(selectedMove, fromRow, fromCol, isBot = false) {
             board[row][col] = movingPiece[0] + "Q"
             moveHistory[moveHistory.length - 1].notation += "=Q"
         } else {
+            board[fromRow][fromCol] = null
             showPromotionMenu(movingPiece[0], row, col)
             return
         }
