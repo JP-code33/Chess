@@ -66,6 +66,25 @@ export function getAllLegalMoves(board, color, castlingRights, enPassantTarget) 
     return allMoves
 }
 
+function orderMoves(board, moves) {
+    return moves.sort((a, b) => {
+        function getMoveScore(move) {
+            const movingPiece = board[move.fromRow][move.fromCol]
+            const capturedPiece = move.enPassant ? (movingPiece[0] === "w" ? "bP" : "wP") : board[move.toRow][move.toCol]
+            let score = 0
+            if(capturedPiece) {
+                score += pieceValues[capturedPiece[1]]
+                score -= pieceValues[movingPiece[1]]
+            }
+            if(movingPiece[1] === "P" && (move.toRow === 0 || move.toRow === 7)) {
+                score += 800
+            }
+            return score
+        }
+        return getMoveScore(b) - getMoveScore(a)
+    })
+}
+
 export function simulateMove(board, move, castlingRights) {
     const newBoard = board.map(row => [...row])
     const piece = newBoard[move.fromRow][move.fromCol]
@@ -136,6 +155,7 @@ export function updateCastlingRights(castlingRights, move, piece, capturedPiece)
 export function minimax(board, depth, maximizingPlayer, castlingRights, enPassantTarget, alpha = -Infinity, beta = Infinity) {
     const color = maximizingPlayer ? "w" : "b"
     const moves = getAllLegalMoves(board, color, castlingRights, enPassantTarget)
+    orderMoves(board, moves)
     if(moves.length === 0) {
         if(isKingInCheck(board, color)) {
             return maximizingPlayer ? -100000 - depth : 100000 + depth
@@ -170,6 +190,31 @@ export function minimax(board, depth, maximizingPlayer, castlingRights, enPassan
         }
         return bestScore
     }
+}
+
+export function searchBestMove(board, maxDepth, castlingRights, enPassantTarget) {
+    let bestMove = null
+    for(let depth = 1; depth <= maxDepth; depth++) {
+        let iterationBestMove = null
+        let iterationBestScore = Infinity
+        let alpha = -Infinity
+        let beta = Infinity
+        const moves = getAllLegalMoves(board, "b", castlingRights, enPassantTarget)
+        orderMoves(board, moves)
+        for(const move of moves) {
+            const result = simulateMove(board, move, castlingRights)
+            const score = minimax(result.board, depth - 1, true, result.castlingRights, result.enPassantTarget, alpha, beta)
+            beta = Math.min(beta, iterationBestScore)
+            if(score < iterationBestScore) {
+                iterationBestScore = score
+                iterationBestMove = move
+            }
+        }
+        if(iterationBestMove !== null) {
+            bestMove = iterationBestMove
+        }
+    }
+    return bestMove
 }
 
 export function getBestMove(board, depth, castlingRights, enPassantTarget) {
