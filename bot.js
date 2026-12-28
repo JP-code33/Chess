@@ -152,6 +152,56 @@ export function updateCastlingRights(castlingRights, move, piece, capturedPiece)
     return newRights
 }
 
+function quiescenceSearch(board, maximizingPlayer, castlingRights, enPassantTarget, alpha, beta, qDepth = 0) {
+    const color = maximizingPlayer ? "w" : "b"
+    const inCheck = isKingInCheck(board, color)
+    const moves = getAllLegalMoves(board, color, castlingRights, enPassantTarget)
+    if(moves.length === 0) {
+        if(inCheck) {
+            return maximizingPlayer ? -100000 - qDepth : 100000 + qDepth
+        }
+        return 0
+    }
+    if(qDepth >= 8) {
+        return evaluateBoard(board)
+    }
+    let standPat = evaluateBoard(board)
+    if(!inCheck) {
+        if(maximizingPlayer) {
+            if(standPat >= beta) return beta
+            alpha = Math.max(alpha, standPat)
+        } else {
+            if(standPat <= alpha) return alpha
+            beta = Math.min(beta, standPat) 
+        }
+    }
+    const tacticalMoves = inCheck ? moves : moves.filter(move => {const piece = board[move.fromRow][move.fromCol] 
+        return board[move.toRow][move.toCol] !== null || move.enPassant || (piece[1] === "P" && (move.toRow === 0 || move.toRow === 7))
+    })
+    orderMoves(board, tacticalMoves)
+    if(maximizingPlayer) {
+        let bestScore = inCheck ? -Infinity : standPat
+        for(const move of tacticalMoves) {
+            const result = simulateMove(board, move, castlingRights)
+            const score = quiescenceSearch(result.board, false, result.castlingRights, result.enPassantTarget, alpha, beta, qDepth + 1)
+            bestScore = Math.max(bestScore, score)
+            alpha = Math.max(alpha, bestScore)
+            if(beta <= alpha) break
+        }
+        return bestScore
+    } else {
+        let bestScore = inCheck ? Infinity : standPat
+        for(const move of tacticalMoves) {
+            const result = simulateMove(board, move, castlingRights)
+            const score = quiescenceSearch(result.board, true, result.castlingRights, result.enPassantTarget, alpha, beta, qDepth + 1)
+            bestScore = Math.min(bestScore, score)
+            beta = Math.min(beta, bestScore)
+            if(beta <= alpha) break
+        }
+        return bestScore
+    }
+}
+
 export function minimax(board, depth, maximizingPlayer, castlingRights, enPassantTarget, alpha = -Infinity, beta = Infinity) {
     const color = maximizingPlayer ? "w" : "b"
     const moves = getAllLegalMoves(board, color, castlingRights, enPassantTarget)
@@ -163,7 +213,7 @@ export function minimax(board, depth, maximizingPlayer, castlingRights, enPassan
         return 0
     }
     if(depth === 0) {
-        return evaluateBoard(board)
+        return quiescenceSearch(board, maximizingPlayer, castlingRights, enPassantTarget, alpha, beta)
     }
     if(maximizingPlayer) {
         let bestScore = -Infinity
@@ -204,11 +254,11 @@ export function searchBestMove(board, maxDepth, castlingRights, enPassantTarget)
         for(const move of moves) {
             const result = simulateMove(board, move, castlingRights)
             const score = minimax(result.board, depth - 1, true, result.castlingRights, result.enPassantTarget, alpha, beta)
-            beta = Math.min(beta, iterationBestScore)
             if(score < iterationBestScore) {
                 iterationBestScore = score
                 iterationBestMove = move
             }
+            beta = Math.min(beta, iterationBestScore)
         }
         if(iterationBestMove !== null) {
             bestMove = iterationBestMove
