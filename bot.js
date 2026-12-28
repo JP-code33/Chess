@@ -1,6 +1,7 @@
-import { getLegalMoves, isKingInCheck, hasAnyLegalMoves, getPieceAttacks } from "./chessEngine.js"
+import { getLegalMoves, isKingInCheck, getPieceAttacks } from "./chessEngine.js"
 
 const pieceValues = {P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000}
+const transpositionTable = new Map()
 
 export function evaluateBoard(board) {
     let score = 0
@@ -202,7 +203,32 @@ function quiescenceSearch(board, maximizingPlayer, castlingRights, enPassantTarg
     }
 }
 
+function getPositionKey(board, maximizingPlayer, castlingRights, enPassantTarget) {
+    const boardKey = board.map(row => row.map(piece => piece || "--").join("")).join("")
+    const turnKey = maximizingPlayer ? "w" : "b"
+    const castleKey = [castlingRights.whiteKingSide ? "K" : "", castlingRights.whiteQueenSide ? "Q" : "", castlingRights.blackKingSide ? "k" : "", castlingRights.blackQueenSide ? "q" : ""].join("")
+    const epKey = enPassantTarget ? `${enPassantTarget.row}, ${enPassantTarget.col}` : "-"
+    return `${boardKey}|${turnKey}|${castleKey}|${epKey}`
+}
+
 export function minimax(board, depth, maximizingPlayer, castlingRights, enPassantTarget, alpha = -Infinity, beta = Infinity) {
+    const positionKey = getPositionKey(board, maximizingPlayer, castlingRights, enPassantTarget)
+    const originalAlpha= alpha
+    const originalBeta = beta
+    const cachedResult = transpositionTable.get(positionKey)
+    if(cachedResult && cachedResult.depth >= depth) {
+        if(cachedResult.flag === "exact") {
+            return cachedResult.score
+        }
+        if(cachedResult.flag === "lower") {
+            alpha = Math.max(alpha, cachedResult.score)
+        } else if(cachedResult.flag === "upper") {
+            beta = Math.min(beta, cachedResult.score)
+        }
+        if(alpha >= beta) {
+            return cachedResult.score
+        }
+    }
     const color = maximizingPlayer ? "w" : "b"
     const moves = getAllLegalMoves(board, color, castlingRights, enPassantTarget)
     orderMoves(board, moves)
@@ -226,6 +252,13 @@ export function minimax(board, depth, maximizingPlayer, castlingRights, enPassan
                 break
             }
         }
+        let flag = "exact"
+        if(bestScore <= originalAlpha) {
+            flag = "upper"
+        } else if(bestScore >= originalBeta) {
+            flag = "lower"
+        }
+        transpositionTable.set(positionKey, {depth, score: bestScore, flag} )
         return bestScore
     } else {
         let bestScore = Infinity
@@ -238,6 +271,13 @@ export function minimax(board, depth, maximizingPlayer, castlingRights, enPassan
                 break
             }
         }
+        let flag = "exact"
+        if(bestScore <= originalAlpha) {
+            flag = "upper"
+        } else if(bestScore >= originalBeta) {
+            flag = "lower"
+        }
+        transpositionTable.set(positionKey, {depth, score: bestScore, flag})
         return bestScore
     }
 }
