@@ -86,7 +86,11 @@ function staticExchangeEvaluation(board, move) {
     const targetRow = move.toRow
     const targetCol = move.toCol
     const gain = [pieceValues[capturedPiece[1]]]
-    newBoard[targetRow][targetCol] = movingPiece
+    let placedPiece = movingPiece
+    if(movingPiece[1] === "P" && (targetRow === 0 || targetRow === 7)) {
+        placedPiece = movingPiece[0] + "Q"
+    }
+    newBoard[targetRow][targetCol] = placedPiece
     newBoard[move.fromRow][move.fromCol] = null
     if(move.enPassant) {
         newBoard[move.fromRow][move.toCol] = null
@@ -95,8 +99,17 @@ function staticExchangeEvaluation(board, move) {
     while(true) {
         const attacker = getLeastValuableAttacker(newBoard, targetRow, targetCol, side)
         if(!attacker) break
-        gain.push(pieceValues[newBoard[targetRow][targetCol][1]] - gain[gain.length - 1])
-        newBoard[targetRow][targetCol] = attacker.piece
+        const capturedValue = pieceValues[newBoard[targetRow][targetCol][1]]
+        let promotionBonus = 0
+        if(attacker.piece[1] === "P" && (targetRow === 0 || targetRow === 7)) {
+            promotionBonus = pieceValues.Q - pieceValues.P
+        }
+        gain.push(capturedValue + promotionBonus - gain[gain.length - 1])
+        let capturingPiece = attacker.piece
+        if(capturingPiece[1] === "P" && (targetRow === 0 || targetRow === 7)) {
+            capturingPiece = capturingPiece[0] + "Q"
+        }
+        newBoard[targetRow][targetCol] = capturingPiece
         newBoard[attacker.row][attacker.col] = null
         side = side === "w" ? "b" : "w"
         if(gain.length >= 30) break
