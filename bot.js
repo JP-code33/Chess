@@ -66,9 +66,27 @@ function evaluatePieceSafety(board) {
             if(!piece || piece[1] === "K") continue
             const color = piece[0]
             const enemyColor = color === "w" ? "b" : "w"
-            const attacked = isSquareAttacked(board, row, col, enemyColor)
-            if(attacked) {
-                const penalty = pieceValues[piece[1]]
+            let attackers = 0
+            let defenders = 0
+            for(let r = 0; r < 8; r++) {
+                for(let c = 0; c < 8; c++) {
+                    const otherPiece = board[r][c]
+                    if(!otherPiece) continue
+                    const attacks = getPieceAttacks(board, r, c)
+                    if(attacks.some(move => move.row === row && move.col === col)) {
+                        if(otherPiece[0] === enemyColor) {
+                            attackers++
+                        } else {
+                            defenders++
+                        }
+                    }
+                }
+            }
+            if(attackers > 0) {
+                let penalty = pieceValues[piece[1]] * 0.15
+                if(defenders >= attackers) {
+                    penalty *= 0.25
+                }
                 score += color === "w" ? -penalty : penalty
             }
         }
