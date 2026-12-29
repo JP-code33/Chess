@@ -47,6 +47,17 @@ const rookTable = [
     [0, 0, 0, 10, 10, 5, 0, 0]
 ]
 
+const queenTable = [
+    [-20, -10, -10, -5, -5, -10, -10, -20],
+    [-10, 0, 0, 0, 0, 0, 0, -10],
+    [-10, 0, 5, 5, 5, 5, 0, -10],
+    [-5, 0, 5, 5, 5, 5, 0, -5],
+    [0, 0, 5, 5, 5, 5, 0, -5],
+    [-10, 5, 5, 5, 5, 5, 0, -10],
+    [-10, 0, 5, 0, 0, 0, 0, -10],
+    [-20, -10, -10, -5, -5, -10, -10, -20]
+]
+
 export function evaluateBoard(board) {
     let score = 0
     for(let row = 0; row < 8; row++) {
@@ -77,6 +88,11 @@ export function evaluateBoard(board) {
                 if(piece[1] === "R") {
                     const tableRow = piece[0] === "w" ? 7 - row : row
                     const bonus = rookTable[tableRow][col]
+                    score += piece[0] === "w" ? bonus : -bonus
+                }
+                if(piece[1] === "Q") {
+                    const tableRow = piece[0] === "w" ? 7 - row : row
+                    const bonus = queenTable[tableRow][col]
                     score += piece[0] === "w" ? bonus : -bonus
                 }
                 if(piece[1] === "N" || piece[1] === "B") {
