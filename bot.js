@@ -1,4 +1,4 @@
-import { getLegalMoves, isKingInCheck, getPieceAttacks } from "./chessEngine.js"
+import { getLegalMoves, isKingInCheck, getPieceAttacks, isSquareAttacked } from "./chessEngine.js"
 
 const pieceValues = {P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000}
 const transpositionTable = new Map()
@@ -57,6 +57,24 @@ const queenTable = [
     [-10, 0, 5, 0, 0, 0, 0, -10],
     [-20, -10, -10, -5, -5, -10, -10, -20]
 ]
+
+function evaluatePieceSafety(board) {
+    let score = 0
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(!piece || piece[1] === "K") continue
+            const color = piece[0]
+            const enemyColor = color === "w" ? "b" : "w"
+            const attacked = isSquareAttacked(board, row, col, enemyColor)
+            if(attacked) {
+                const penalty = pieceValues[piece[1]]
+                score += color === "w" ? -penalty : penalty
+            }
+        }
+    }
+    return score
+}
 
 export function evaluateBoard(board) {
     let score = 0
@@ -130,6 +148,7 @@ export function evaluateBoard(board) {
             }
         }
     }
+    score += evaluatePieceSafety(board)
     return score
 }
 
