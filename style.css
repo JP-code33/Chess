@@ -349,7 +349,7 @@ button {
 }
 
 .boardContainer {
-    width: min(100%, 68vh, 650px);
+    width: min(100%, 78vh, 750px);
     flex-shrink: 0;
 }
 
