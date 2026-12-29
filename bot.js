@@ -36,6 +36,17 @@ const pawnTable = [
     [0, 0, 0, 0, 0, 0, 0, 0]
 ]
 
+const rookTable = [
+    [0, 0, 0, 5, 5, 0, 0, 0],
+    [5, 10, 10, 10, 10, 10, 10, 5],
+    [-5, 0, 0, 0, 0, 0, 0, -5],
+    [-5, 0, 0, 0, 0, 0, 0, -5],
+    [-5, 0, 0, 0, 0, 0, 0, -5],
+    [-5, 0, 0, 0, 0, 0, 0, -5],
+    [-5, 0, 0, 0, 0, 0, 0, -5],
+    [0, 0, 0, 10, 10, 5, 0, 0]
+]
+
 export function evaluateBoard(board) {
     let score = 0
     for(let row = 0; row < 8; row++) {
@@ -61,6 +72,11 @@ export function evaluateBoard(board) {
                 if(piece[1] === "P") {
                     const tableRow = piece[0] === "w" ? 7 - row : row
                     const bonus = pawnTable[tableRow][col]
+                    score += piece[0] === "w" ? bonus : -bonus
+                }
+                if(piece[1] === "R") {
+                    const tableRow = piece[0] === "w" ? 7 - row : row
+                    const bonus = rookTable[tableRow][col]
                     score += piece[0] === "w" ? bonus : -bonus
                 }
                 if(piece[1] === "N" || piece[1] === "B") {
