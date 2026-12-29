@@ -3,6 +3,39 @@ import { getLegalMoves, isKingInCheck, getPieceAttacks } from "./chessEngine.js"
 const pieceValues = {P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000}
 const transpositionTable = new Map()
 
+const knightTable = [
+    [-50, -40, -30, -30, -30,-30, -40, -50],
+    [-40, -20, 0, 0, 0, 0, -20, -50],
+    [-30, 0, 10, 15, 15, 10, 0, -30],
+    [-30, 5, 15, 20, 20, 15, 5, -30],
+    [-30, 0, 15, 20, 20, 15, 0, -30],
+    [-20, 5, 10, 15, 15, 10, 5, -30],
+    [-40, -20, 0, 5, 5, 0, -20, -40],
+    [-50, -40, -30, -30, -30, -30, -40, -50]
+]
+
+const bishopTable = [
+    [-20, -10, -10, -10, -10, -10, -10, -20],
+    [-10, 5, 0, 0, 0, 0, 5, -10],
+    [-10, 10, 10, 10, 10, 10, 10, -10],
+    [-10, 0, 10, 15, 15, 10, 0, -10],
+    [-10, 5, 5, 15, 15, 5, 5, -10],
+    [-10, 0, 10, 15, 15, 10, 0, -10],
+    [-10, 0, 0, 0, 0, 0, 0, -10],
+    [-20, -10, -10, -10, -10, -10, -10, -20]
+]
+
+const pawnTable = [
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [50, 50, 50, 50, 50, 50, 50, 50],
+    [10, 10, 20, 30, 30, 20, 10, 10],
+    [5, 5, 10, 25, 25, 10, 5, 5],
+    [0, 0, 0, 20, 20, 0, 0, 0],
+    [5, -5, -10, 0, 0, -10, -5, 5],
+    [5, 10, 10, -20, -20, 10, 10, 5],
+    [0, 0, 0, 0, 0, 0, 0, 0]
+]
+
 export function evaluateBoard(board) {
     let score = 0
     for(let row = 0; row < 8; row++) {
@@ -14,6 +47,21 @@ export function evaluateBoard(board) {
                     score += value
                 } else {
                     score -= value
+                }
+                if(piece[1] === "N") {
+                    const tableRow = piece[0] === "w" ? row : 7 - row
+                    const bonus = knightTable[tableRow][col]
+                    score += piece[0] === "w" ? bonus : -bonus
+                }
+                if(piece[1] === "B") {
+                    const tableRow = piece[0] === "w" ? row : 7 - row
+                    const bonus = bishopTable[tableRow][col]
+                    score += piece[0] === "w" ? bonus : -bonus
+                }
+                if(piece[1] === "P") {
+                    const tableRow = piece[0] === "w" ? 7 - row : row
+                    const bonus = pawnTable[tableRow][col]
+                    score += piece[0] === "w" ? bonus : -bonus
                 }
                 if(piece[1] === "N" || piece[1] === "B") {
                 const startingRow = piece[0] === "w" ? 7 : 0
