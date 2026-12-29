@@ -58,6 +58,55 @@ const queenTable = [
     [-20, -10, -10, -5, -5, -10, -10, -20]
 ]
 
+function getLeastValuableAttacker(board, targetRow, targetCol, color) {
+    let bestAttacker = null
+    let bestValue = Infinity
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(!piece || piece[0] !== color) continue
+            const attacks = getPieceAttacks(board, row, col)
+            if(attacks.some(move => move.row === targetRow && move.col === targetCol)) {
+                const value = pieceValues[piece[1]]
+                if(value < bestValue) {
+                    bestValue = value
+                    bestAttacker = {row, col, piece}
+                }
+            }
+        }
+    }
+    return bestAttacker
+}
+
+function staticExchangeEvaluation(board, move) {
+    const newBoard = board.map(row => [...row])
+    const movingPiece = newBoard[move.fromRow][move.fromCol]
+    const capturedPiece = move.enPassant ? newBoard[move.fromRow][move.toCol] : newBoard[move.toRow][move.toCol]
+    if(!capturedPiece) return 0
+    const targetRow = move.toRow
+    const targetCol = move.toCol
+    const gain = [pieceValues[capturedPiece[1]]]
+    newBoard[targetRow][targetCol] = movingPiece
+    newBoard[move.fromRow][move.fromCol] = null
+    if(move.enPassant) {
+        newBoard[move.fromRow][move.toCol] = null
+    }
+    let side = movingPiece[0] === "w" ? "b" : "w"
+    while(true) {
+        const attacker = getLeastValuableAttacker(newBoard, targetRow, targetCol, side)
+        if(!attacker) break
+        gain.push(pieceValues[newBoard[targetRow][targetCol][1]] - gain[gain.length - 1])
+        newBoard[targetRow][targetCol] = attacker.piece
+        newBoard[attacker.row][attacker.col] = null
+        side = side === "w" ? "b" : "w"
+        if(gain.length >= 30) break
+    }
+    for(let i = gain.length - 2; i >= 0; i--) {
+        gain[i] = -Math.max(-gain[i], gain[i + 1])
+    }
+    return gain[0]
+}
+
 function evaluatePieceSafety(board) {
     let score = 0
     for(let row = 0; row < 8; row++) {
@@ -66,30 +115,34 @@ function evaluatePieceSafety(board) {
             if(!piece || piece[1] === "K") continue
             const color = piece[0]
             const enemyColor = color === "w" ? "b" : "w"
-            let attackers = 0
-            let defenders = 0
+            let attackers = []
+            let defenders = []
             for(let r = 0; r < 8; r++) {
                 for(let c = 0; c < 8; c++) {
                     const otherPiece = board[r][c]
-                    if(!otherPiece) continue
+                    if(!otherPiece || (r === row && c === col)) continue
                     const attacks = getPieceAttacks(board, r, c)
                     if(attacks.some(move => move.row === row && move.col === col)) {
                         if(otherPiece[0] === enemyColor) {
-                            attackers++
+                            attacks.push(pieceValues[otherPiece[1]])
                         } else {
-                            defenders++
+                            defenders.push(pieceValues[otherPiece[1]])
                         }
                     }
                 }
             }
-            if(attackers > 0) {
+            if(attackers.length > 0) {
+                attackers.sort((a, b) => a - b)
+                defenders.sort((a, b) => a - b)
+                const cheapestAttacker = attackers[0]
+                const cheapestDefender = defenders.length > 0 ? defenders[0] : Infinity
                 let penalty = pieceValues[piece[1]] * 0.15
-                if(defenders >= attackers) {
+                if(cheapestDefender <= cheapestAttacker) {
                     penalty *= 0.25
                 }
                 score += color === "w" ? -penalty : penalty
             }
-        }
+         }
     }
     return score
 }
@@ -191,8 +244,7 @@ function orderMoves(board, moves) {
             const capturedPiece = move.enPassant ? (movingPiece[0] === "w" ? "bP" : "wP") : board[move.toRow][move.toCol]
             let score = 0
             if(capturedPiece) {
-                score += pieceValues[capturedPiece[1]]
-                score -= pieceValues[movingPiece[1]]
+                score += staticExchangeEvaluation(board, move)
             }
             if(movingPiece[1] === "P" && (move.toRow === 0 || move.toRow === 7)) {
                 score += 800
