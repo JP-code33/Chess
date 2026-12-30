@@ -142,7 +142,7 @@ function evaluatePieceSafety(board) {
                     const attacks = getPieceAttacks(board, r, c)
                     if(attacks.some(move => move.row === row && move.col === col)) {
                         if(otherPiece[0] === enemyColor) {
-                            attacks.push(pieceValues[otherPiece[1]])
+                            attackers.push(pieceValues[otherPiece[1]])
                         } else {
                             defenders.push(pieceValues[otherPiece[1]])
                         }
@@ -243,6 +243,7 @@ export function evaluateBoard(board) {
     score += evaluateIsolatedPawn(board)
     score += evaluatePassedPawns(board)
     score += evaluateConnectedPawns(board)
+    score += evaluateKingAttack(board)
     return score
 }
 
@@ -300,7 +301,7 @@ function evaluateDoubledPawns(board) {
 
 function evaluateIsolatedPawn(board) {
     let score = 0
-    for(let row = 0; r< 8; row++) {
+    for(let row = 0; row < 8; row++) {
         for(let col = 0; col < 8; col++) {
             const piece = board[row][col]
             if(piece !== "wP" && piece !== "bP") continue
@@ -332,17 +333,17 @@ function evaluatePassedPawns(board) {
             const color = piece[0]
             const enemyColor = color === "w" ? "b" : "w"
             let isPassed = true
-            for(let c = Math.max(0, col - 1); col <= Math.min(7, col + 1); c++) {
+            for(let c = Math.max(0, col - 1); c <= Math.min(7, col + 1); c++) {
                 for(let r = 0; r < 8; r++) {
                     const enemyPawn = board[r][c]
                     if(enemyPawn === enemyColor + "P") {
-                        if(color === "w" && r < row) isPassed = true
+                        if(color === "w" && r < row) isPassed = false
                         if(color === "b" && r > row) isPassed = false
                     }
                 }
             }
             if(isPassed) {
-                const advancement = color = "w" ? 6 -row : row -1
+                const advancement = color === "w" ? 6 -row : row -1
                 const bonus = 15 + advancement * 12
                 score += color === "w" ? bonus : -bonus
             }
@@ -372,6 +373,30 @@ function evaluateConnectedPawns(board) {
             if(connected) {
                 score += color == "w" ? 12 : -12
             }
+        }
+    }
+    return score
+}
+
+function evaluateKingAttack(board) {
+    let score = 0
+    for(let row = 0; row < 8; row++) {
+        for(let col = 0; col < 8; col++) {
+            const piece = board[row][col]
+            if(!piece || piece[1] !== "K") continue
+            const KingColor = piece[0]
+            const attackingColor = KingColor === "w" ? "b" : "w"
+            let attackCount = 0
+            for(let r = row - 2; r <= row + 2; r++) {
+                for(let c = col; c <= col + 2; c++) {
+                    if(r < 0 || r > 7 || c < 0 || c > 7) continue
+                    if(isSquareAttacked(board, r, c, attackingColor)) {
+                        attackCount++
+                    }
+                }
+            }
+            const attackBonus = attackCount * 5
+            score += attackingColor === "w" ? attackBonus : -attackBonus
         }
     }
     return score
