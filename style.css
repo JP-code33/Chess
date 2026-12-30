@@ -384,9 +384,10 @@ button {
 
 .boardWrapper {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-columns: 36px  20px minmax(0, 1fr);
     gap: 4px;
     width: 100%;
+    align-items: stretch;
 }
 
 .rankLabels {
@@ -408,7 +409,7 @@ button {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 4px;
-    padding-left: 24px;
+    padding-left: 64px;
     color: #a5a5a5;
     font-size: 10px;
     text-align: center;
@@ -501,4 +502,44 @@ button {
 
 .promotionMenu button:hover {
     background: #3b3b3b;
+}
+
+.evaluationBar {
+    width: 36px;
+    min-width: 36px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    align-self: stretch;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.evaluationBlack {
+    height: 50%;
+    flex-shrink: 0;
+    background: #3a3936;
+    color: #fff;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 5px 5px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    transition: height 0.4s ease;
+}
+
+.evaluationWhite {
+    flex: 1;
+    background: #fff;
+    color: #333;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+    font-size: 12px;
+    font-weight: 700;
 }

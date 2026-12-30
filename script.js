@@ -21,6 +21,10 @@ let promotionPending = false
 let promotionSquare = null
 let positionHistory = []
 let halfMoveClock = 0
+const evaluationBlack = document.getElementById("evaluationBlack")
+const evaluationWhite = document.getElementById("evaluationWhite")
+const blackEvaluation = document.getElementById("blackEvaluation")
+const whiteEvaluation = document.getElementById("whiteEvaluation")
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -61,6 +65,7 @@ function createBoard() {
         console.log("Position recorded:", positionHistory.length)
     }
     checkGameOver()
+    updateEvaluationBar()
 }
 
 function getPositionKey() {
@@ -121,6 +126,18 @@ function checkInsufficientMaterial() {
         })
     }
     return false
+}
+
+function updateEvaluationBar() {
+    const score = evaluateBoard(board)
+    const evaluation = score / 100
+    const whitePercentage = Math.max(5, Math.min(95, 50 + evaluation * 5))
+    evaluationBlack.style.height = `${100 - whitePercentage}%`
+    evaluationWhite.style.height = `${whitePercentage}%`
+    const whiteScore = evaluation
+    const blackScore = -evaluation
+    whiteEvaluation.textContent = whiteScore > 0 ? `+${whiteScore.toFixed(1)}` : whiteScore.toFixed(1)
+    blackEvaluation.textContent = blackScore > 0 ? `+${blackScore.toFixed(1)}` : blackScore.toFixed(1)
 }
 
 function updateTurnDisplay() {
