@@ -26,6 +26,15 @@ const evaluationWhite = document.getElementById("evaluationWhite")
 const blackEvaluation = document.getElementById("blackEvaluation")
 const whiteEvaluation = document.getElementById("whiteEvaluation")
 let evaluationHistory = [evaluateBoard(board) / 100]
+const reviewButton = document.getElementById("reviewButton")
+const playButton = document.getElementById("playButton")
+const reviewPanel = document.querySelector(".reviewPanel")
+const playPanel = document.getElementById("playPanel")
+playPanel.style.display = "none"
+const playNewGameButton = document.getElementById("playNewGameButton")
+const flipBoardButton = document.getElementById("flipBoardButton")
+const resignButton = document.getElementById("resignButton")
+const playStatus = document.getElementById("playStatus")
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -68,6 +77,7 @@ function createBoard() {
     checkGameOver()
     updateEvaluationBar()
     updateEvaluationGraph()
+    updateTurnDisplay()
 }
 
 function getPositionKey() {
@@ -153,7 +163,7 @@ function updateEvaluationGraph() {
     const middle = height / 2
     graph.innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%">
-        <line x1="0" y1="${height / 2}" x2="${width}" y2="${height / 2}" stroke="#aaa69a" stroke-width="1" />
+        <line x1="0" y1="${middle}" x2="${width}" y2="${middle}" stroke="#aaa69a" stroke-width="1" />
         <polyline points="${points}" fill="none" stroke="#4b8f65" stroke-width="2" />
     </svg>`
 }
@@ -173,6 +183,13 @@ function updateEvaluationBar() {
 function updateTurnDisplay() {
     whitePlayer.classList.toggle("activePlayer", currentTurn === "w")
     blackPlayer.classList.toggle("activePlayer", currentTurn === "b")
+    if(gameOver) {
+        playStatus.textContent = gameMessage.textContent
+    } else if(currentTurn === "w") {
+        playStatus.textContent = "Your turn"
+    } else {
+        playStatus.textContent = "Bot's turn"
+    }
 }
 
 function checkGameOver() {
@@ -196,6 +213,7 @@ function checkGameOver() {
         gameMessage.textContent = "Draw by Stalemate"
     } else if(inCheck) {
         gameMessage.textContent = "Check"
+        playStatus.textContent = currentTurn === "w" ? "Your king is in check" : "Bot is in check"
     } else {
         gameMessage.textContent = ""
     }
@@ -447,6 +465,7 @@ function applyMove(selectedMove, fromRow, fromCol, isBot = false) {
     recordEvaluation()
     createBoard()
     if(!gameOver && currentTurn === "b") {
+        playStatus.textContent = "Bot thinking"
         setTimeout(makeBotMove, 300)
     }
 }
@@ -577,3 +596,64 @@ function makeBotMove() {
     const selectedMove = {row: move.toRow, col: move.toCol, enPassant: move.enPassant, castle: move.castle}
     applyMove(selectedMove, move.fromRow, move.fromCol, true)
 }
+
+reviewButton.addEventListener("click", function() {
+    reviewPanel.style.display = "block"
+    playPanel.style.display = "none"
+    reviewButton.classList.add("active")
+    playButton.classList.remove("active")
+})
+
+playButton.addEventListener("click", function() {
+    reviewPanel.style.display = "none"
+    playPanel.style.display = "block"
+    playButton.classList.add("active")
+    reviewButton.classList.remove("active")
+})
+
+function newGame() {
+    board = createStartingBoard()
+    selectedSquare = null
+    possibleMoves = []
+    currentTurn = "w"
+    gameOver = false
+    castlingRights = {whiteKingSide: true, whiteQueenSide: true, blackKingSide: true, blackQueenSide: true}
+    moveHistory = []
+    redoHistory = []
+    enPassantTarget = null
+    promotionPending = false
+    promotionSquare = null
+    positionHistory = []
+    halfMoveClock = 0
+    evaluationHistory = [evaluateBoard(board) / 100]
+    createBoard()
+    updateTurnDisplay()
+    updateMoveHistory()
+}
+
+playNewGameButton.addEventListener("click", newGame)
+
+let boardFlipped = false
+
+function flipBoard() {
+    boardFlipped = !boardFlipped
+    chessboard.style.transform = boardFlipped ? "rotate(180deg)" : "rotate(0deg)"
+    document.querySelectorAll(".piece").forEach(piece => {
+        piece.style.transform = boardFlipped ? "rotate(180deg)" : "rotate(0deg)"
+    })
+}
+
+flipBoardButton.addEventListener("click", flipBoard)
+
+resignButton.addEventListener("click", function() {
+    if(gameOver) {
+        return
+    }
+    const confirmResign = confirm("Are you sure you want to resign?")
+    if(!confirmResign) {
+        return
+    }
+    gameOver = true
+    gameMessage.textContent = "Resigned. Black wins!"
+    updateTurnDisplay()
+})

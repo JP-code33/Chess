@@ -577,3 +577,35 @@ button {
     padding: 10px;
     color: #77766e;
 }
+
+.gameControls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gameControls h3 {
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.gameControls button {
+    background: #222427;
+    border: 1px solid #34373a;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 11px;
+    text-align: left;
+}
+
+.gameControls button:hover {
+    background: #303337;
+}
+
+#resignButton {
+    color: #e58b8b;
+}
+
+.engineLine {
+    font-size: 11px;
+}

@@ -23,12 +23,12 @@
         <main class="mainLayout">
             <aside class="sideBar">
                 <nav class="sideNavigation">
-                    <button class="navButton active">
+                    <button class="navButton active" id="reviewButton">
                         <span>⌕</span>
                         Review
                     </button>
                     
-                    <button class="navButton">
+                    <button class="navButton" id="playButton">
                         <span>▷</span>
                         Play
                     </button>
@@ -157,6 +157,34 @@
                     <button title="Flip board">⟳</button>
                     <button title="Next move" id="nextMoveButton">→</button>
                     <button title="Last Move">›|</button>
+                </section>
+            </aside>
+
+            <aside class="playPanel reviewPanel" id="playPanel">
+                <div class="panelHeader">
+                    <h2>Play chess</h2>
+                </div>
+
+                <section class="engineCard">
+                    <h3>Game</h3>
+                    <div class="engineLine">
+                        <span>White</span>
+                        <span>Player</span>
+                    </div>
+                    <div class="engineLine">
+                        <span>Black</span>
+                        <span>Chess bot</span>
+                    </div>
+                    <div class="engineLine">
+                        <span>status</span>
+                        <span id="playStatus">Ready to Play</span>
+                    </div>
+                </section>
+                <section class="gameControls">
+                    <h3>Game controls</h3>
+                    <button id="playNewGameButton">New Game</button>
+                    <button id="flipBoardButton">Flip Board</button>
+                    <button id="resignButton">Resign</button>
                 </section>
             </aside>
 
