@@ -25,6 +25,7 @@ const evaluationBlack = document.getElementById("evaluationBlack")
 const evaluationWhite = document.getElementById("evaluationWhite")
 const blackEvaluation = document.getElementById("blackEvaluation")
 const whiteEvaluation = document.getElementById("whiteEvaluation")
+let evaluationHistory = [evaluateBoard(board) / 100]
 
 //const testBoard = Array.from({length: 8}, () => Array(8).fill(null)) 
 
@@ -66,6 +67,7 @@ function createBoard() {
     }
     checkGameOver()
     updateEvaluationBar()
+    updateEvaluationGraph()
 }
 
 function getPositionKey() {
@@ -126,6 +128,34 @@ function checkInsufficientMaterial() {
         })
     }
     return false
+}
+
+function recordEvaluation() {
+    const score = evaluateBoard(board) / 100
+    evaluationHistory.push(score)
+}
+
+function updateEvaluationGraph() {
+    const graph = document.getElementById("evaluationGraph") 
+    if(evaluationHistory.length === 0) {
+        graph.innerHTML = `<span class="graphPlaceholder">Play move to see graph</span>`
+        return
+    }
+    const width = 300
+    const height = 100
+    const padding = 10
+    const maxScore = Math.max(2, ...evaluationHistory.map(score => Math.abs(score)))
+    const points = evaluationHistory.map((score, index) => {
+        const x = padding  + (index / Math.max(1, evaluationHistory.length - 1)) * (width - padding * 2)
+        const y = height/ 2 - (score / maxScore) * (height / 2 - padding)
+        return `${x},${y}`
+    }).join(" ")
+    const middle = height / 2
+    graph.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%">
+        <line x1="0" y1="${height / 2}" x2="${width}" y2="${height / 2}" stroke="#aaa69a" stroke-width="1" />
+        <polyline points="${points}" fill="none" stroke="#4b8f65" stroke-width="2" />
+    </svg>`
 }
 
 function updateEvaluationBar() {
@@ -204,6 +234,7 @@ function undoMove() {
         return
     }
     const lastMove = moveHistory.pop()
+    evaluationHistory.pop()
     halfMoveClock = lastMove.halfmoveClockBefore
     console.log("undo restore", halfMoveClock)
     positionHistory.pop()
@@ -260,6 +291,7 @@ function redoMove() {
     }
     moveHistory.push(lastMove)
     currentTurn = currentTurn === "w" ? "b" : "w"
+    recordEvaluation()
     positionHistory.push(getPositionKey()) 
     if(checkThreefoldRepetition()) {
         createBoard()
@@ -412,6 +444,7 @@ function applyMove(selectedMove, fromRow, fromCol, isBot = false) {
     selectedSquare = null
     possibleMoves = []
     updateMoveHistory()
+    recordEvaluation()
     createBoard()
     if(!gameOver && currentTurn === "b") {
         setTimeout(makeBotMove, 300)
@@ -446,6 +479,7 @@ function showPromotionMenu(color, row, col) {
             promotionSquare = null
             menu.remove()
             positionHistory.push(getPositionKey())
+            recordEvaluation()
             if(checkThreefoldRepetition() || checkFiftyMoveRule() || checkSeventyFiveMoveRule()) {
                 createBoard()
                 return
